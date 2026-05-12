@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Handoff Flow — Demo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #F5F4F1; --card: #fff; --border: #E5E2DC;
+    --text: #1C1C1E; --muted: #78716C;
+    --navy: #1D4E6B; --gold: #C9AA71; --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── DEMO CHROME ─── */
+  .demo-header {
+    background: #1C1C1E; color: #fff; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .demo-title { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; opacity: 0.85; }
+  .demo-steps { display: flex; gap: 6px; }
+  .demo-step {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.4);
+    transition: all 0.2s;
+  }
+  .demo-step.active { background: var(--gold); border-color: var(--gold); color: #1C1C1E; }
+  .demo-step.done { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); color: #fff; }
+
+  .demo-nav {
+    background: #2C2C2E; padding: 10px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .step-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .step-name { font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .nav-btn {
+    padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; font-family: inherit;
+  }
+  .nav-btn.prev { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-btn.next { background: var(--gold); color: #1C1C1E; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* ── iPad FRAME ─── */
+  .ipad-wrap {
+    display: flex; align-items: flex-start; justify-content: center;
+    gap: 32px; padding: 28px 24px; flex-wrap: wrap;
+  }
+  .ipad-block { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .ipad-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ipad-label .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .ipad-frame {
+    background: #1C1C1E; border-radius: 20px; padding: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    width: 380px;
+  }
+  .ipad-screen {
+    background: var(--bg); border-radius: 12px;
+    overflow: hidden; height: 560px; overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .ipad-screen::-webkit-scrollbar { display: none; }
+
+  /* ── APP TOPBAR ─── */
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; height: 50px; position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-brand { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .topbar-brand span { font-weight: 300; font-size: 11px; color: var(--muted); margin-left: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .topbar-back { font-size: 12px; font-weight: 600; color: var(--text); text-decoration: none; }
+
+  /* ── CLIENT BANNER ─── */
+  .client-banner {
+    background: var(--navy); color: #fff;
+    padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .client-banner-icon { font-size: 16px; }
+  .client-banner-name { font-size: 13px; font-weight: 700; }
+  .client-banner-info { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 1px; }
+
+  /* ── SCREEN CONTENT ─── */
+  .screen-body { padding: 16px; }
+  .screen-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .screen-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 16px; margin-bottom: 14px;
+  }
+  .card-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+  .field input, .field textarea {
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 10px; font-size: 13px; font-family: inherit;
+    color: var(--text); background: #fff; outline: none;
+    resize: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--navy); }
+  .field.full { grid-column: 1/-1; }
+
+  .handoff-btn {
+    width: 100%; padding: 12px; background: var(--navy); color: #fff;
+    border: none; border-radius: 10px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: inherit; letter-spacing: 0.3px;
+  }
+
+  /* ── QR SCREEN ─── */
+  .qr-screen { padding: 20px 16px; text-align: center; }
+  .qr-screen-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .qr-screen-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+  .qr-box {
+    background: #fff; border-radius: 14px; border: 1px solid var(--border);
+    padding: 20px; display: inline-block; margin-bottom: 16px;
+  }
+  .qr-client-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #EDF3F7; border: 1px solid #BDD5E3; border-radius: 20px;
+    padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--navy);
+    margin-bottom: 12px;
+  }
+  .qr-instruction {
+    font-size: 12px; color: var(--muted); line-height: 1.55;
+    background: #F8F6F2; border-radius: 8px; padding: 10px 14px;
+    text-align: left;
+  }
+
+  /* ── CATALOG MINI ─── */
+  .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .catalog-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .catalog-card-img {
+    height: 70px; background: linear-gradient(135deg, #D4C5B0, #B8A898);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .catalog-card-name { padding: 8px 10px; font-size: 12px; font-weight: 700; }
+  .catalog-card-sub { padding: 0 10px 10px; font-size: 11px; color: var(--muted); }
+
+  /* ── QUOTE MINI ─── */
+  .quote-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .quote-item:last-child { border-bottom: none; }
+  .quote-item-name { font-weight: 600; }
+  .quote-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .quote-item-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; background: #EDF3F7; color: var(--navy);
+    padding: 3px 8px; border-radius: 10px;
+  }
+  .quote-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; font-weight: 700;
+  }
+  .quote-total-amt { font-size: 18px; font-weight: 800; color: var(--navy); }
+
+  /* ── FLOW ARROW ─── */
+  .flow-arrow {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 6px; padding-top: 60px;
+    color: var(--muted);
+  }
+  .flow-arrow-line {
+    width: 2px; height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+  }
+  .flow-arrow-head { font-size: 20px; color: var(--gold); margin-top: -4px; }
+  .flow-arrow-label { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: 0.5px; text-align: center; }
+
+  /* screens */
+  .screen { display: none; }
+  .screen.active { display: flex; }
+
+  /* ── LEGEND ─── */
+  .legend {
+    max-width: 860px; margin: 0 auto 24px;
+    padding: 0 24px;
+    display: flex; gap: 20px; flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<!-- Demo chrome -->
+<div class="demo-header">
+  <div class="demo-title">STAFF HANDOFF FLOW — INTERACTIVE DEMO</div>
+  <div class="demo-steps">
+    <div class="demo-step active" id="s1" onclick="goStep(1)">1</div>
+    <div class="demo-step" id="s2" onclick="goStep(2)">2</div>
+    <div class="demo-step" id="s3" onclick="goStep(3)">3</div>
+    <div class="demo-step" id="s4" onclick="goStep(4)">4</div>
+  </div>
+</div>
+<div class="demo-nav">
+  <div>
+    <div class="step-label" id="stepLabel">Step 1 of 4</div>
+    <div class="step-name" id="stepName">Staff A greets the client and fills in their info</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="nav-btn prev" id="prevBtn" onclick="prevStep()" disabled>← Back</button>
+    <button class="nav-btn next" id="nextBtn" onclick="nextStep()">Next →</button>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend" style="margin-top:16px;">
+  <div class="legend-item"><div class="legend-dot" style="background:#E67E4D;"></div> Staff A — Welcome</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#4A90A4;"></div> Staff B — Sales</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6B7F4A;"></div> 3rd Staff — Quote & Order</div>
+</div>
+
+<!-- ══ STEP 1: Staff A intake ══ -->
+<div class="screen active" id="screen1">
+  <div class="ipad-wrap">
+    <div class="ipad-block">
+      <div class="ipad-label"><div class="dot" style="background:#E67E4D;"></div>Staff A's iPad — Welcome Desk</div>
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <div class="topbar">
+            <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+          </div>
+          <div class="screen-body">
+            <div class="screen-title">New Client</div>
+            <div class="screen-sub">Fill in client details to get started</div>
+            <div class="card">
+              <div class="card-label">Client Information</div>
+              <div class="field-row">
+                <div class="field">
+                  <label>First Name</label>
+                  <input type="text" value="BBB" id="demoName">
+                </div>
+                <div class="field">
+                  <label>Last Name</label>
+                  <input type="text" value="AAA">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Company</label>
+                  <input type="text" value="AAA Interiors">
+                </div>
+                <div class="field">
+                  <label>Phone</label>
+                  <input type="text" value="(000) 000-0000">
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field full">
+                  <label>Interest / Notes</label>
+                  <textarea rows="2">Blackout roller shades, interested in motorized options, large commercial project</textarea>
+                </div>
+              </div>
+            </div>
+            <button class="handoff-btn" onclick="nextStep()">Generate Handoff QR → Staff B</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STEP 2: Staff A shows QR ══ -->
+<div class="screen" id="screen2">
+  <div class="ipad-wrap">
+    <div class="ipad-block">
+      <div class="ipad-label"><div class="dot" style="background:#E67E4D;"></div>Staff A's iPad — Handoff QR</div>
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <div class="topbar">
+            <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+          </div>
+          <div class="qr-screen">
+            <div style="font-size:28px;margin-bottom:10px;">📱</div>
+            <div class="qr-screen-title">Hand off to Staff B</div>
+            <div class="qr-screen-sub">Ask Staff B to scan this QR code<br>to receive the client's info on her iPad</div>
+            <div class="qr-client-chip">👤 BBB AAA · AAA Interiors</div><br>
+            <div class="qr-box">
+              <div id="qrcode1"></div>
+            </div>
+            <div class="qr-instruction">
+              <strong>Staff B:</strong> Open the camera app and point at this QR code. It will open the Fabric Catalog with BBB's profile ready.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">
+      <div class="flow-arrow-line"></div>
+      <div class="flow-arrow-head">▼</div>
+      <div class="flow-arrow-label">Staff B<br>scans</div>
+    </div>
+
+    <div class="ipad-block">
+      <div class="ipad-label"><div class="dot" style="background:#4A90A4;"></div>Staff B's iPad — receives scan</div>
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <div class="topbar">
+            <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+            <a class="topbar-back" href="#">← Builder</a>
+          </div>
+          <div class="client-banner" style="background:#4A90A4;">
+            <div class="client-banner-icon">👤</div>
+            <div>
+              <div class="client-banner-name">BBB AAA</div>
+              <div class="client-banner-info">AAA Interiors · Blackout roller, commercial</div>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="screen-title">Fabric Catalog</div>
+            <div class="screen-sub">Select fabrics for BBB</div>
+            <div class="catalog-grid">
+              <div class="catalog-card">
+                <div class="catalog-card-img">🪟</div>
+                <div class="catalog-card-name">Blackout Roller</div>
+                <div class="catalog-card-sub">4 collections</div>
+              </div>
+              <div class="catalog-card">
+                <div class="catalog-card-img">🌿</div>
+                <div class="catalog-card-name">Light Filtering</div>
+                <div class="catalog-card-sub">3 collections</div>
+              </div>
+              <div class="catalog-card">
+                <div class="catalog-card-img">🦓</div>
+                <div class="catalog-card-name">Zebra Shades</div>
+                <div class="catalog-card-sub">2 collections</div>
+              </div>
+              <div class="catalog-card">
+                <div class="catalog-card-img">🪡</div>
+                <div class="catalog-card-name">Drapery</div>
+                <div class="catalog-card-sub">5 collections</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STEP 3: Staff B hands off ══ -->
+<div class="screen" id="screen3">
+  <div class="ipad-wrap">
+    <div class="ipad-block">
+      <div class="ipad-label"><div class="dot" style="background:#4A90A4;"></div>Staff B's iPad — Handoff QR</div>
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <div class="topbar">
+            <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+          </div>
+          <div class="qr-screen">
+            <div style="font-size:28px;margin-bottom:10px;">📱</div>
+            <div class="qr-screen-title">Hand off to Quote Staff</div>
+            <div class="qr-screen-sub">Client has selected fabrics.<br>Pass to the quote & order desk.</div>
+            <div class="qr-client-chip">🎨 3 fabrics selected · MC, FA, ZB-02</div><br>
+            <div class="qr-box">
+              <div id="qrcode2"></div>
+            </div>
+            <div class="qr-instruction">
+              <strong>Quote staff:</strong> Scan to open the Builder with BBB's info and selected fabrics pre-loaded.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">
+      <div class="flow-arrow-line"></div>
+      <div class="flow-arrow-head">▼</div>
+      <div class="flow-arrow-label">3rd staff<br>scans</div>
+    </div>
+
+    <div class="ipad-block">
+      <div class="ipad-label"><div class="dot" style="background:#6B7F4A;"></div>3rd Staff iPad — receives scan</div>
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <div class="topbar">
+            <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+            <a class="topbar-back" href="#">⬇ Download</a>
+          </div>
+          <div class="client-banner" style="background:#6B7F4A;">
+            <div class="client-banner-icon">👤</div>
+            <div>
+              <div class="client-banner-name">BBB AAA</div>
+              <div class="client-banner-info">AAA Interiors · 3 fabrics selected by Staff B</div>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="screen-title">Quote Builder</div>
+            <div class="screen-sub">Pre-loaded from Staff B's handoff</div>
+            <div class="card">
+              <div class="card-label">Selected Items</div>
+              <div class="quote-item">
+                <div>
+                  <div class="quote-item-name">Manchester · Blackout Roller</div>
+                  <div class="quote-item-sub">CT-MC-011-1A · 3 windows</div>
+                </div>
+                <div class="quote-item-badge">RL</div>
+              </div>
+              <div class="quote-item">
+                <div>
+                  <div class="quote-item-name">Fairbanks · Drapery</div>
+                  <div class="quote-item-sub">CT-FA-051-1A · 2 panels</div>
+                </div>
+                <div class="quote-item-badge">DR</div>
+              </div>
+              <div class="quote-item">
+                <div>
+                  <div class="quote-item-name">Zebra · ZB-02</div>
+                  <div class="quote-item-sub">CT-ZB-002-2C · 4 windows</div>
+                </div>
+                <div class="quote-item-badge">ZE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STEP 4: Invoice generated ══ -->
+<div class="screen" id="screen4">
+  <div class="ipad-wrap">
+    <div class="ipad-block">
+      <div class="ipad-label"><div class="dot" style="background:#6B7F4A;"></div>3rd Staff iPad — Invoice & Order</div>
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <div class="topbar">
+            <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+            <a class="topbar-back" href="#">← Builder</a>
+          </div>
+          <div class="client-banner" style="background:#6B7F4A;">
+            <div class="client-banner-icon">👤</div>
+            <div>
+              <div class="client-banner-name">BBB AAA</div>
+              <div class="client-banner-info">AAA Interiors · (555) 555-0100</div>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="screen-title">Sample Order</div>
+            <div class="screen-sub" style="margin-bottom:12px;">Order # <strong>SO-20260323-4821</strong></div>
+            <div class="card" style="padding:12px 14px;">
+              <div class="card-label">Customer</div>
+              <div style="font-size:13px;line-height:1.7;">
+                <div><strong>BBB AAA</strong></div>
+                <div style="color:var(--muted);">AAA Interiors</div>
+                <div style="color:var(--muted);">demo@example.com</div>
+              </div>
+            </div>
+            <div class="card" style="padding:12px 14px;">
+              <div class="card-label">Order Items</div>
+              <div class="quote-item">
+                <div>
+                  <div class="quote-item-name" style="font-size:12px;">Modular Cordless · RL-a</div>
+                </div>
+                <div style="font-size:12px;font-weight:700;">× 2 · $0.00</div>
+              </div>
+              <div class="quote-item">
+                <div>
+                  <div class="quote-item-name" style="font-size:12px;">No-Drill Component</div>
+                </div>
+                <div style="font-size:12px;font-weight:700;">× 1 · $0.00</div>
+              </div>
+              <div class="quote-total">
+                <div style="font-size:12px;">Total</div>
+                <div class="quote-total-amt" style="font-size:16px;">$0.00</div>
+              </div>
+            </div>
+            <button class="handoff-btn" style="background:#6B7F4A;">⬇ Generate Invoice PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+const stepLabels = [
+  'Staff A greets the client and fills in their info',
+  'Staff A shows the QR — Staff B scans and receives client profile',
+  'Staff B hands off to the Quote desk with fabric selections',
+  'Quote staff builds the order and generates the invoice',
+];
+
+function goStep(n) {
+  document.getElementById('screen' + currentStep).classList.remove('active');
+  document.getElementById('s' + currentStep).classList.remove('active');
+  document.getElementById('s' + currentStep).classList.add('done');
+  currentStep = n;
+  document.getElementById('screen' + currentStep).classList.add('active');
+  document.getElementById('s' + currentStep).classList.remove('done');
+  document.getElementById('s' + currentStep).classList.add('active');
+  document.getElementById('stepLabel').textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+  document.getElementById('stepName').textContent = stepLabels[currentStep - 1];
+  document.getElementById('prevBtn').disabled = currentStep === 1;
+  document.getElementById('nextBtn').disabled = currentStep === totalSteps;
+  document.getElementById('nextBtn').textContent = currentStep === totalSteps ? 'Done ✓' : 'Next →';
+}
+function nextStep() { if (currentStep < totalSteps) goStep(currentStep + 1); }
+function prevStep() { if (currentStep > 1) goStep(currentStep - 1); }
+
+// Generate QR codes
+window.addEventListener('load', () => {
+  const url1 = window.location.origin + '/catalog.html?client=BBB+AAA&company=AAA+Interiors&phone=(555)555-0100&note=Blackout+roller+commercial';
+  new QRCode(document.getElementById('qrcode1'), {
+    text: url1, width: 160, height: 160,
+    colorDark: '#1D4E6B', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  const url2 = window.location.origin + '/configurator.html?client=BBB+AAA&company=AAA+Interiors&fabrics=MC-011,FA-051,ZB-02';
+  new QRCode(document.getElementById('qrcode2'), {
+    text: url2, width: 160, height: 160,
+    colorDark: '#4A7A3A', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Motorization — Praesto Window Furnishings</title>
+  <style>
+    :root {
+      --bg:       #F4F1EC;
+      --card:     #FFFFFF;
+      --border:   #E0DAD2;
+      --accent:   #1D4E6B;
+      --accent2:  #C9AA71;
+      --text:     #1C1C1E;
+      --muted:    #78716C;
+      --radius:   12px;
+      --shadow:   0 2px 8px rgba(0,0,0,0.08);
+      --transition: 0.18s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; height: 58px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-title {
+      font-size: 15px; font-weight: 700;
+      color: var(--text); letter-spacing: 2px; text-transform: uppercase;
+    }
+    .topbar-title-sub {
+      font-weight: 300; letter-spacing: 1px;
+      color: var(--muted); font-size: 13px;
+      margin-left: 6px; text-transform: uppercase;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text); cursor: pointer;
+      padding: 8px 0; min-height: 44px; touch-action: manipulation;
+      text-decoration: none;
+    }
+    .back-btn:active { opacity: 0.7; }
+
+    /* ── MAIN ── */
+    .main { max-width: 900px; margin: 0 auto; padding: 32px 28px 80px; }
+    .page-title {
+      font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px;
+    }
+    .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+    /* ── SECTION ── */
+    .section { margin-bottom: 36px; }
+    .section-heading {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+
+    /* ── CATALOG CARD ── */
+    .catalog-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex; align-items: center; gap: 20px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+    .catalog-icon {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .catalog-info { flex: 1; }
+    .catalog-title { font-size: 17px; font-weight: 800; margin-bottom: 3px; }
+    .catalog-sub { font-size: 13px; color: var(--muted); }
+    .btn-view {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px; border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      background: var(--accent); color: #fff;
+      text-decoration: none; border: none; cursor: pointer;
+      touch-action: manipulation; white-space: nowrap;
+      transition: opacity var(--transition);
+    }
+    .btn-view:active { opacity: 0.8; }
+
+    /* ── MANUAL GRID ── */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .manual-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .manual-card-top { display: flex; align-items: flex-start; gap: 14px; }
+    .manual-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #EDF3F7; color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .manual-titles { flex: 1; }
+    .manual-en {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      line-height: 1.35; margin-bottom: 5px;
+    }
+    .manual-zh {
+      font-size: 13px; color: var(--muted);
+      line-height: 1.4;
+    }
+    .manual-ver {
+      display: inline-block; margin-top: 5px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--accent);
+      background: #EDF3F7; border-radius: 4px; padding: 2px 6px;
+    }
+    .btn-view-sm {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 700;
+      background: var(--accent); color: #fff;
+      text-decoration: none; border: none; cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity var(--transition);
+      align-self: flex-start;
+    }
+    .btn-view-sm:active { opacity: 0.8; }
+
+    @media (max-width: 640px) {
+      .main { padding: 20px 16px 60px; }
+      .topbar { padding: 0 16px; }
+      .manual-grid { grid-template-columns: 1fr; }
+      .catalog-card { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">PRAESTO <span class="topbar-title-sub">Window Furnishings</span></div>
+  <a class="back-btn" href="configurator.html">← Builder</a>
+</div>
+
+<div class="main">
+  <div class="page-title">Motorization</div>
+
+  <!-- ── SECTION 1: CATALOG ── -->
+  <div class="section">
+    <div class="section-heading">Product Catalog</div>
+    <div class="catalog-card">
+      <div class="catalog-icon">📋</div>
+      <div class="catalog-info">
+        <div class="catalog-title">Motorization Supplies</div>
+      </div>
+      <a class="btn-view" href="https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2Fmotorization%2F04.MOTORIZATION%20SUPPLIES.pdf?alt=media" target="_blank">
+        📄 View PDF
+      </a>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: USER MANUALS ── -->
+  <div class="section">
+    <div class="section-heading">User Manuals</div>
+    <div class="manual-grid">
+
+      <!-- Manual 1 -->
+      <div class="manual-card">
+        <div class="manual-card-top">
+          <div class="manual-icon">📘</div>
+          <div class="manual-titles">
+            <div class="manual-en">RM25-OE Series · Electronic Limit User Manual</div>
+            <div class="manual-zh">RM25-28 OE-OEC-OA-OAQ-OAR使用说明书（电子限位）</div>
+          </div>
+        </div>
+        <a class="btn-view-sm" href="https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2Fmotorization%2FRM25-28%20OE-OEC-OA-OAQ-OAR%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88%E7%94%B5%E5%AD%90%E9%99%90%E4%BD%8D%EF%BC%89.pdf?alt=media" target="_blank">
+          📄 View Manual
+        </a>
+      </div>
+
+      <!-- Manual 2 -->
+      <div class="manual-card">
+        <div class="manual-card-top">
+          <div class="manual-icon">📘</div>
+          <div class="manual-titles">
+            <div class="manual-en">RM25-LE Series · Built-in Lithium Battery Electronic Limit Manual</div>
+            <div class="manual-zh">RM25-28-35LAM使用说明书（内置锂电池电子限位）</div>
+          </div>
+        </div>
+        <a class="btn-view-sm" href="https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2Fmotorization%2FRM25-28-35LAM%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88%E5%86%85%E7%BD%AE%E9%94%82%E7%94%B5%E6%B1%A0%E7%94%B5%E5%AD%90%E9%99%90%E4%BD%8D%EF%BC%89.pdf?alt=media" target="_blank">
+          📄 View Manual
+        </a>
+      </div>
+
+      <!-- Manual 3 -->
+      <div class="manual-card">
+        <div class="manual-card-top">
+          <div class="manual-icon">📘</div>
+          <div class="manual-titles">
+            <div class="manual-en">RV24-OE Series User Manual</div>
+            <div class="manual-zh">RV24-OE系列说明书</div>
+          </div>
+        </div>
+        <a class="btn-view-sm" href="https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2Fmotorization%2FRV24-OE%E7%B3%BB%E5%88%97%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf?alt=media" target="_blank">
+          📄 View Manual
+        </a>
+      </div>
+
+      <!-- Manual 4 -->
+      <div class="manual-card">
+        <div class="manual-card-top">
+          <div class="manual-icon">📘</div>
+          <div class="manual-titles">
+            <div class="manual-en">Built-in MATTER User Manual</div>
+            <div class="manual-zh">内置MATTER使用说明书</div>
+          </div>
+        </div>
+        <a class="btn-view-sm" href="https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2Fmotorization%2F%E5%86%85%E7%BD%AEMATTER%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf?alt=media" target="_blank">
+          📄 View Manual
+        </a>
+      </div>
+
+      <!-- Manual 5 -->
+      <div class="manual-card">
+        <div class="manual-card-top">
+          <div class="manual-icon">📘</div>
+          <div class="manual-titles">
+            <div class="manual-en">Built-in Tuya Zigbee User Manual</div>
+            <div class="manual-zh">内置涂鸦zigbee使用说明书</div>
+          </div>
+        </div>
+        <a class="btn-view-sm" href="https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2Fmotorization%2F%E5%86%85%E7%BD%AE%E6%B6%82%E9%B8%A6zigbee%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf?alt=media" target="_blank">
+          📄 View Manual
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /main -->
+</body>
+</html>

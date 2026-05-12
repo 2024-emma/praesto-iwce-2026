@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Praesto — Fabric Collection</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        #F5F4F1;
+    --card:      #FFFFFF;
+    --border:    #E5E2DC;
+    --text:      #1C1C1E;
+    --muted:     #78716C;
+    --accent:    #8B5E3C;
+    --blackout:  #2C2C2C;
+    --lf:        #7A6048;
+    --radius:    12px;
+    --shadow:    0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 6px 28px rgba(0,0,0,0.12);
+    --transition: 0.2s ease;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+.topbar-brand {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .topbar-brand span {
+    font-weight: 300;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: 6px;
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 20px 32px 0;
+  }
+  .breadcrumb-link {
+    cursor: pointer;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .breadcrumb-link:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: var(--border); }
+  .breadcrumb-current { color: var(--text); font-weight: 500; }
+  .main { padding: 28px 32px 60px; max-width: 960px; margin: 0 auto; -webkit-overflow-scrolling: touch; }
+  .page-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+  }
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .product-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    cursor: pointer;
+    transition: box-shadow var(--transition), transform var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  .product-card:active { transform: scale(0.98); box-shadow: var(--shadow); }
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .product-card.drapery::before   { background: linear-gradient(90deg, #8B5E3C, #C49A6C); }
+  .product-card.honeycomb::before { background: linear-gradient(90deg, #4A7C59, #7FB38A); }
+  .product-card.zebra::before     { background: linear-gradient(90deg, #3A6B8A, #6BA3C0); }
+  .product-card.roller::before    { background: linear-gradient(90deg, #7A5C8A, #B08EC0); }
+  .product-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  .product-card-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  .product-card-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .product-card-meta {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .product-card-arrow {
+    font-size: 20px;
+    color: var(--border);
+    margin-top: 8px;
+    transition: color var(--transition);
+  }
+  .product-card:hover .product-card-arrow { color: var(--accent); }
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .category-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    cursor: pointer;
+    transition: box-shadow var(--transition), transform var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  .category-card:active { transform: scale(0.98); box-shadow: var(--shadow); }
+  .category-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .category-card.blackout::before { background: var(--blackout); }
+  .category-card.lf::before       { background: var(--lf); }
+  .category-card.sheer::before    { background: linear-gradient(90deg, #B0A898, #D5CECC); }
+  .category-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  .category-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    width: fit-content;
+  }
+  .category-tag.blackout { background: #2C2C2C; color: #fff; }
+  .category-tag.lf       { background: #EDE8E0; color: var(--lf); }
+  .category-tag.sheer    { background: #F0EDE9; color: #7A6D65; }
+  .category-card-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .category-card-count {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .category-card-arrow {
+    font-size: 20px;
+    color: var(--border);
+    margin-top: 8px;
+    transition: color var(--transition);
+  }
+  .category-card:hover .category-card-arrow { color: var(--accent); }
+  .cell-group {
+    margin-bottom: 32px;
+  }
+  .cell-group:last-child { margin-bottom: 0; }
+  .cell-group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .cell-group-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .cell-group-size {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-weight: 500;
+  }
+  .cell-group-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .fabric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .fabric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow var(--transition), transform var(--transition);
+    touch-action: manipulation;
+  }
+  .fabric-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .fabric-card:active { transform: scale(0.98); box-shadow: var(--shadow); }
+  .fabric-card-preview {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+    background: var(--bg);
+  }
+  .fabric-card-body {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .fabric-card-name {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .fabric-card-code {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .fabric-card-colors {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .spec-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .spec-card-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-card-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .spec-card-code {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .cert-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .oekotex-badge, .linen-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    padding: 4px 10px 4px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .oekotex-badge {
+    background: #EAF4EA;
+    border: 1px solid #B2D8B2;
+    color: #2D6A2D;
+  }
+  .linen-badge {
+    background: #FDF3E0;
+    border: 1px solid #D4A843;
+    color: #8A5C00;
+  }
+  .oekotex-badge svg, .linen-badge svg, .nonwoven-badge svg { flex-shrink: 0; }
+  .nonwoven-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    padding: 4px 10px 4px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    background: #E6F2F8;
+    border: 1px solid #A8CCE0;
+    color: #1A5C7A;
+  }
+  .spec-features {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .feature-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: #F5EDE4;
+    border: 1px solid #E8D5C4;
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+  .spec-table {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid #F0EDE8;
+    font-size: 13px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-label {
+    color: var(--muted);
+    min-width: 110px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-top: 1px;
+  }
+  .spec-value {
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .test-ratings-section {
+    border-top: 1px solid var(--border);
+    padding: 10px 14px 12px;
+  }
+  .test-ratings-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .test-ratings-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .test-box {
+    border: 1px solid #D0CBC3;
+    border-radius: 5px;
+    padding: 7px 4px 6px;
+    text-align: center;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .test-box-name {
+    font-size: 10px;
+    line-height: 1.35;
+    color: var(--text);
+    word-break: break-word;
+    white-space: pre-line;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .test-box-divider {
+    width: 80%;
+    border: none;
+    border-top: 1px solid #D0CBC3;
+    margin: 6px 0 5px;
+  }
+  .test-stars {
+    font-size: 13px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .star-full  { color: #C9A227; }
+  .star-empty { color: #D9D5D0; }
+  .star-half  {
+    background: linear-gradient(90deg, #C9A227 50%, #D9D5D0 50%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  /* ── SWATCH PANEL ── */
+  .detail-right {}
+  .swatch-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .swatch-item {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card);
+    transition: box-shadow var(--transition), transform var(--transition);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .swatch-item:hover { box-shadow: var(--shadow); }
+  .swatch-item:active { transform: scale(0.97); opacity: 0.9; }
+
+  /* Square aspect-ratio — all swatch images are 2000×2000, so this shows them
+     at full size with no cropping and uniform height = card width */
+  .swatch-item img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Natural fit: keep for Hamburg & Stuttgart (contain to avoid text clip) */
+  .swatch-item.swatch-natural img {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: contain;
+    background: var(--bg);
+  }
+
+  /* Stuttgart also shows a color-name label row below the image */
+  .swatch-label {
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    margin-bottom: 20px;
+    padding: 10px 4px;
+    min-height: 44px; /* touch target */
+    touch-action: manipulation;
+  }
+  .back-btn:hover { opacity: 0.75; }
+  .back-btn:active { opacity: 0.6; }
+  .view {
+    animation: fadeIn 0.18s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Swatch color number + name labels ────────────────────────────── */
+  .swatch-info {
+    padding: 8px 10px 10px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  .swatch-color-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.4px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* ── TOPBAR BACK BUTTON ─────────────────────────────────────── */
+  .topbar-back {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    background: transparent;
+    white-space: nowrap;
+    transition: background var(--transition);
+  }
+  .topbar-back:active { background: var(--bg); }
+
+  /* ── PICK MODE ────────────────────────────────────────────────── */
+  .pick-banner {
+    display: none;
+    background: #1A4D6E;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 58px;
+    z-index: 90;
+  }
+  .pick-banner.active { display: flex; }
+  .pick-banner-text { flex: 1; line-height: 1.4; }
+  .pick-banner-text strong { font-size: 14px; }
+  .pick-banner-back {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 10px 18px;
+    min-height: 44px; /* touch target */
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  .pick-banner-back:active { background: rgba(255,255,255,0.3); }
+  .swatch-pick-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 0; /* increased from 11px for better touch target */
+    min-height: 48px;
+    background: #1A4D6E;
+    color: #fff;
+    border: none;
+    border-radius: 0 0 10px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    margin-top: 0;
+    touch-action: manipulation;
+  }
+  .swatch-pick-btn:active { background: #163F5A; }
+
+  /* ── COLLECTION BROWSE INDEX ────────────────────────────────────── */
+  .collection-index { margin-top: 32px; }
+  .collection-index-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .collection-index-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--muted); white-space: nowrap;
+  }
+  .collection-index-line { flex: 1; height: 1px; background: var(--border); }
+  .collection-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .collection-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text);
+    cursor: pointer; touch-action: manipulation;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .collection-chip:hover { background: var(--bg); border-color: var(--muted); }
+  .collection-chip:active { opacity: 0.75; transform: scale(0.97); }
+  .chip-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .chip-roller    { background: #7A5C8A; }
+  .chip-zebra     { background: #3A6B8A; }
+  .chip-honeycomb { background: #4A7C59; }
+  .chip-drapery   { background: #8B5E3C; }
+  .chip-code { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+  /* ── FABRIC HERO ─────────────────────────────────────────────────── */
+  .fabric-hero {
+    width: 100%; height: 200px; border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 20px; background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .fabric-hero img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
+  }
+
+  /* ── ADD ALL COLORS BUTTON ───────────────────────────────────────── */
+  .add-all-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 12px; min-height: 48px;
+    background: #EAF3F0; color: #2D6A4F;
+    border: 2px solid #A8D5C2; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    margin-bottom: 14px; touch-action: manipulation;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .add-all-btn:hover { background: #D4EDE5; border-color: #6BBD9F; }
+  .add-all-btn:active { background: #B8E0CF; }
+
+  /* ── HONEYSILK SPECIAL CARD ─── */
+  .honeysilk-banner {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d4e 100%);
+    border-radius: 14px; padding: 18px 20px; margin-top: 16px;
+    cursor: pointer; touch-action: manipulation;
+    box-shadow: 0 4px 16px rgba(26,26,46,0.2);
+    transition: transform .15s, box-shadow .15s;
+    position: relative; overflow: hidden;
+  }
+  .honeysilk-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(201,170,113,0.15) 0%, transparent 70%);
+  }
+  .honeysilk-banner:active { transform: scale(0.99); box-shadow: 0 2px 8px rgba(26,26,46,0.15); }
+  .honeysilk-banner-icon {
+    font-size: 32px; flex-shrink: 0; position: relative;
+  }
+  .honeysilk-banner-body { flex: 1; position: relative; }
+  .honeysilk-banner-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 1px;
+    background: var(--gold); color: #1a1a2e; padding: 2px 8px;
+    border-radius: 20px; display: inline-block; margin-bottom: 4px;
+  }
+  .honeysilk-banner-title {
+    font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 2px;
+  }
+  .honeysilk-banner-sub { font-size: 13px; color: rgba(255,255,255,0.65); }
+  .honeysilk-banner-arrow { color: var(--gold); font-size: 20px; position: relative; }
+
+  /* ── TOPBAR BACK BUTTON touch ─── */
+  .topbar-back { touch-action: manipulation; }
+
+  /* ── BREADCRUMB LINKS touch ──── */
+  .breadcrumb-link {
+    touch-action: manipulation;
+    padding: 6px 2px;
+  }
+
+  /* ── FABRIC UPGRADE SERVICES ────────────────────────────────────── */
+  .upgrade-section {
+    margin-top: 32px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+  .upgrade-section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .upgrade-card {
+    background: linear-gradient(135deg, #1D4E6B 0%, #2A6A8F 100%);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    display: flex; align-items: center; gap: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(29,78,107,0.22);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-decoration: none;
+  }
+  .upgrade-card:active { transform: scale(0.98); }
+  .upgrade-card-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .upgrade-card-body { flex: 1; }
+  .upgrade-card-title {
+    font-size: 17px; font-weight: 800;
+    color: #fff; margin-bottom: 4px;
+  }
+  .upgrade-card-sub {
+    font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.4;
+  }
+  .upgrade-card-arrow {
+    font-size: 20px; color: rgba(255,255,255,0.6); flex-shrink: 0;
+  }
+
+  /* ── RESPONSIVE BREAKPOINTS ─────────────────────────────────────── */
+
+  /* iPad portrait and below (≤ 860px): stack detail layout */
+  @media (max-width: 860px) {
+    .detail-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* iPad / small desktop (≤ 768px): tighten padding */
+  @media (max-width: 768px) {
+    .topbar { padding: 0 20px; }
+    .breadcrumb { padding: 16px 20px 0; }
+    .main { padding: 20px 20px 60px; }
+    .product-grid,
+    .category-grid { gap: 14px; }
+    .product-card,
+    .category-card { padding: 24px 20px; }
+    .swatch-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  }
+
+  /* Phone (≤ 600px): single-column for product / category grids */
+  @media (max-width: 600px) {
+    .product-grid,
+    .category-grid { grid-template-columns: 1fr; }
+    .fabric-grid { grid-template-columns: 1fr; }
+    .swatch-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 16px; }
+    .main { padding: 16px 16px 60px; }
+    .breadcrumb { padding: 12px 16px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo" onclick="showHome()">
+    <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+  </div>
+  <a href="configurator.html" class="topbar-back">← Builder</a>
+</div>
+<div class="pick-banner" id="pickBanner">
+  <div class="pick-banner-text">
+    <strong>Select a fabric color</strong><br>Browse to any fabric, then tap a color to add it to the builder
+  </div>
+  <button class="pick-banner-back" onclick="cancelPick()">← Back to Builder</button>
+</div>
+<div id="app"></div>
+
+<script>
+// ── DRAPERY DATA ───────────────────────────────────────────────────────────
+const DRAPERY = {
+  categories: [
+    { id: 'blackout',        label: 'Blackout',       cls: 'blackout', desc: '4 fabrics' },
+    { id: 'light-filtering', label: 'Light Filtering', cls: 'lf',       desc: '2 fabrics' },
+  ],
+  fabrics: {
+    'blackout': [
+      { name: 'Qaanaaq', code: 'QA', swatches: 6, colors: ['CT-QA-042-1B', 'CT-QA-071-1B', 'CT-QA-041-1B', 'CT-QA-021-1B', 'CT-QA-081-1B', 'CT-QA-101-1B'], spec: { oekotex: true, oekotexNote: null, features: ['Privacy Protection', 'High Flatness', 'Skin-friendly', 'Brushed Finish'], composition: 'Polyester 84%  ·  TPU 16%', lightBlockage: '95%+', weight: '5.3188 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Dyeing', coating: null, ratings: [{ name: 'AATCC\n61-2003', stars: 2.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 2.5 },{ name: 'ASTM\nD3884', stars: 2.5 },{ name: 'AATCC\n35', stars: 3 }] } },
+      { name: 'Detroit', code: 'DE', swatches: 6, colors: ['CT-DE-071-1B', 'CT-DE-072-1B', 'CT-DE-081-1B', 'CT-DE-041-1B', 'CT-DE-051-1B', 'CT-DE-011-1B'], spec: { oekotex: false, oekotexNote: null, features: ['Privacy Protection', 'Noise Reducing', 'Soft and Smooth'], composition: 'Polyester 100%', lightBlockage: '80%–95%', weight: '8.2737 oz/yd²', rollWidth: '110.24 in', weaving: 'Warp-knitted & Dyeing', coating: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 4 }] } },
+      { name: 'Svalbard', code: 'SV', swatches: 4, colors: ['CT-SV-011-1B', 'CT-SV-031-1B', 'CT-SV-051-1B', 'CT-SV-041-1B'], spec: { oekotex: true, oekotexNote: null, features: ['Waterproof', 'Linen-like Texture', 'Natural Fiber Look', 'Thermal Insulation'], composition: 'Polyester 100%', lightBlockage: '95%+', weight: '9.1601 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Dyeing', coating: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 4 },{ name: 'AATCC\n35', stars: 4 }] } },
+      { name: 'Wolfsburg', code: 'WF', swatches: 4, colors: ['CT-WF-011-1B', 'CT-WF-022-1B', 'CT-WF-041-1B', 'CT-WF-031-1B'], spec: { oekotex: true, oekotexNote: 'Linen-Containing Fabrics', features: ['Waterproof', 'Natural Linen Blended', 'Rustic Charm', 'Noise Reducing', 'Soft and Smooth', 'Thermal Insulation'], composition: 'Polyester 85%  ·  Linen 15%', lightBlockage: '95%+', weight: '7.3872 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Dyeing', coating: 'Coating & Flocking', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 4 },{ name: 'AATCC\n35', stars: 4 }] } },
+    ],
+    'light-filtering': [
+      { name: 'Toledo', code: 'TOL', swatches: 4, colors: ['CT-TOL-011-1A', 'CT-TOL-031-1A', 'CT-TOL-051-1A', 'CT-TOL-091-1A'], spec: { oekotex: true, oekotexNote: 'Linen-Containing Fabrics', features: ['Natural Linen Blended', 'Rustic Charm', 'Privacy Protection', 'Soften Sunlight', 'Eco-friendly'], composition: 'Polyester 85%  ·  Linen 15%', lightBlockage: '50%–80%', weight: '10.0466 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Dyeing', coating: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 4 }] } },
+      { name: 'Fairbanks', code: 'FA', swatches: 6, colors: ['CT-FA-081-1A', 'CT-FA-041-1A', 'CT-FA-021-1A', 'CT-FA-082-1A', 'CT-FA-051-1A', 'CT-FA-083-1A'], spec: { oekotex: false, oekotexNote: null, features: ['High-grade Matte Velvet Texture', 'Skin-friendly', 'Soft', 'Noise Reducing', 'Privacy Protection'], composition: 'Polyester 100%', lightBlockage: '50%–80%', weight: '10.6376 oz/yd²', rollWidth: '118.11 in', weaving: 'Warp-knitted & Dyeing', coating: 'Clear Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+    ],
+  },
+};
+// ── HONEYCOMB DATA ─────────────────────────────────────────────────────────
+const HONEYCOMB = {
+  categories: [
+    { id: 'blackout',        label: 'Blackout',       cls: 'blackout', desc: '8 fabrics' },
+    { id: 'light-filtering', label: 'Light Filtering', cls: 'lf',       desc: '8 fabrics' },
+  ],
+  fabrics: {
+    'blackout': [
+      { name: 'Nuuk', code: 'NK-B', swatches: 6, colors: ['HC-NK-011-1B', 'HC-NK-031-1B', 'HC-NK-061-1B', 'HC-NK-042-1B', 'HC-NK-045-1B', 'HC-NK-101-1B'], spec: { features: ['Muted Tones', 'Subtle Matte Surface', 'Noise Reducing', 'Privacy Protection'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester 74.6%  ·  Aluminum Foil Lining 25.4%', lightBlockage: '95%+', weight: '2.0684 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: '30+', waterRepellency: 'Yes', ratings: [{ name: 'AATCC\n61-2003', stars: 4 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3.5 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Plymouth', code: 'PL-B', swatches: 6, colors: ['HC-PL-011-1B', 'HC-PL-021-1B', 'HC-PL-081-1B', 'HC-PL-071-1B', 'HC-PL-042-1B', 'HC-PL-101-1B'], spec: { features: ['Scandinavian-inspired Palette', 'Subtle Matte Surface', 'Warm and Cozy', 'Privacy Protection'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester & PET', lightBlockage: '95%+', weight: '6.2052 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: '40+', waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Dallas', code: 'DS', swatches: 6, colors: ['HC-DS-031-1B', 'HC-DS-051-1B', 'HC-DS-042-1B', 'HC-DS-091-1B', 'HC-DS-044-1B', 'HC-DS-072-1B'], spec: { features: ['Waterproof', 'Oil-proof', 'Stain-proof', 'Cationic-dyed Jacquard', 'Subtle Tones', 'Reduce View Strain', 'Privacy Protection'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '95%+', weight: '6.2052 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: '40+', waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Provence', code: 'PV-B', swatches: 6, colors: ['HC-PV-011-1B', 'HC-PV-021-1B', 'HC-PV-031-1B', 'HC-PV-041-1B', 'HC-PV-042-1B', 'HC-PV-101-1B'], spec: { features: ['Refined Matte Finish', 'Privacy Protection', 'Waterproof', 'High Colorfastness', 'Strong Wear Resistance', 'Stay Fresh Over Time'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester 64%  ·  Aluminum Foil Lining 34%', lightBlockage: '95%+', weight: '2.2162 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3.5 },{ name: 'ASTM\nD2261-13', stars: 4 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Asheville', code: 'AS-B', swatches: 5, colors: ['HC-AS-011-1B', 'HC-AS-021-1B', 'HC-AS-061-1B', 'HC-AS-041-1B', 'HC-AS-101-1B'], spec: { features: ['Linen-like Texture', 'Natural Cottage Style', 'Warm and Organic in Feel', 'Waterproof', 'Privacy Protection', 'Strong Wear Resistance', 'Stay Fresh Over Time'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester 64%  ·  Aluminum Foil Lining 34%', lightBlockage: '95%+', weight: '2.2162 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3.5 },{ name: 'ASTM\nD2261-13', stars: 4 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Sunderland', code: 'SD-B', swatches: 6, colors: ['HC-SD-011-1B', 'HC-SD-021-1B', 'HC-SD-081-1B', 'HC-SD-071-1B', 'HC-SD-042-1B', 'HC-SD-101-1B'], spec: { features: ['Soft Neutral Tones', 'Subtle Matte Surface', 'Warm and Cozy', 'Privacy Protection', 'Visually Comfortable'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester & PET', lightBlockage: '95%+', weight: '6.028 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: '40+', waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Los Angeles', code: 'LS', swatches: 6, colors: ['HC-LS-031-1B', 'HC-LS-071-1B', 'HC-LS-042-1B', 'HC-LS-072-1B', 'HC-LS-051-1B', 'HC-LS-101-1B'], spec: { features: ['Cationic-dyed Jacquard', 'Subtle Tones', 'Reduce View Strain', 'Privacy Protection'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '95%+', weight: '6.028 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: '40+', waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'San Francisco', code: 'SR-B', swatches: 5, colors: ['HC-SR-042-1B', 'HC-SR-031-1B', 'HC-SR-051-1B', 'HC-SR-081-1B', 'HC-SR-071-1B'], spec: { features: ['UV Prevention', 'Noise Reducing', 'Privacy Protection', 'Subtle Matte Surface'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester & PET', lightBlockage: '95%+', weight: '5.0233 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: '40+', waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+    ],
+    'light-filtering': [
+      { name: 'Plymouth', code: 'PL', swatches: 6, colors: ['HC-PL-011-1A', 'HC-PL-021-1A', 'HC-PL-081-1A', 'HC-PL-071-1A', 'HC-PL-042-1A', 'HC-PL-101-1A'], spec: { features: ['Muted Tones', 'Subtle Matte Surface', 'Privacy Protection', 'Warm and Cozy', 'Soften Sunlight', 'Thermal Insulation'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '5.3188 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Texas', code: 'TX', swatches: 6, colors: ['HC-TX-041-1A', 'HC-TX-071-1A', 'HC-TX-061-1A', 'HC-TX-042-1A', 'HC-TX-062-1A', 'HC-TX-101-1A'], spec: { features: ['Cationic-dyed Jacquard', 'Muted Tones', 'Subtle Matte Surface', 'Privacy Protection', 'Warm and Cozy', 'Soften Sunlight', 'Thermal Insulation'], cellSize: 'Small (3/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '5.3188 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Michigan', code: 'MN', swatches: 6, colors: ['HC-MN-031-1A', 'HC-MN-051-1A', 'HC-MN-061-1A', 'HC-MN-041-1A', 'HC-MN-042-1A', 'HC-MN-101-1A'], spec: { features: ['Cationic-dyed Jacquard', 'Muted Tones', 'Subtle Matte Surface', 'Privacy Protection', 'Warm and Cozy', 'Soften Sunlight', 'Thermal Insulation'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '4.0482 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Sunderland', code: 'SD', swatches: 6, colors: ['HC-SD-011-1A', 'HC-SD-021-1A', 'HC-SD-081-1A', 'HC-SD-071-1A', 'HC-SD-042-1A', 'HC-SD-101-1A'], spec: { features: ['Muted Tones', 'Subtle Matte Surface', 'Warm and Cozy', 'Soften Sunlight', 'Thermal Insulation', 'Visually Comfortable'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '4.0482 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'San Francisco', code: 'SR', swatches: 5, colors: ['HC-SR-021-1A', 'HC-SR-071-1A', 'HC-SR-051-1A', 'HC-SR-081-1A', 'HC-SR-042-1A'], spec: { features: ['UV Prevention', 'Noise Reducing', 'Privacy Protection', 'Soften Sunlight', 'Subtle Matte Surface'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '4.1368 oz/yd²', rollWidth: '118.11 in', weaving: 'Non-woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Melbourn', code: 'MB-A', swatches: 6, colors: ['HC-MB-011-1A', 'HC-MB-021-1A', 'HC-MB-051-1A', 'HC-MB-061-1A', 'HC-MB-041-1A', 'HC-MB-101-1A'], spec: { features: ['Linen-like Texture', 'Organic Feel', 'Soft and Comfortable', 'Subtle Matte Surface', 'Privacy Protection', 'Soften Harsh Sunlight', 'Thermal Insulation'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '11.1399 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Boston', code: 'BS', swatches: 2, colors: ['HC-BS-011-1A', 'HC-BS-031-1A'], spec: { features: ['Linen-like Texture', 'Rustic Charm', 'Soften Sunlight', 'Privacy Protection', 'UV Prevention', 'High Colorfastness', 'Fade-resistant'], cellSize: 'Mid (5/8" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '12.4105 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Printing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3.5 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      { name: 'Chicago', code: 'CG', swatches: 2, colors: ['HC-CG-051-1A', 'HC-CG-061-1A'], spec: { features: ['Linen-like Texture', 'Rustic Charm', 'Soften Sunlight', 'Privacy Protection', 'UV Prevention', 'High Colorfastness', 'Fade-resistant'], cellSize: 'Large (3/4" Single Cell)', composition: 'Polyester 100%', lightBlockage: '50%-80%', weight: '11.8195 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', upf: null, waterRepellency: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3.5 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+    ],
+  },
+};
+// ── ZEBRA DATA ────────────────────────────────────────────────────────────
+const ZEBRA = {
+  categories: [
+    { id: 'blackout',        label: 'Blackout',       cls: 'blackout', desc: '5 fabrics' },
+    { id: 'light-filtering', label: 'Light Filtering', cls: 'lf',       desc: '10 fabrics' },
+  ],
+  fabrics: {
+    'blackout': [
+      { name: 'Rome', code: 'RM', swatches: 6, colors: ['ZE-RM-021-1B', 'ZE-RM-051-1B', 'ZE-RM-043-1B', 'ZE-RM-061-1B', 'ZE-RM-052-1B', 'ZE-RM-041-1B'], spec: { oekotex: false, linen: false, features: ['Water-repellent', 'Exquisite and Elegant', 'Smooth and Soft'], composition: 'Polyester 100%', lightBlockage: '80%~95%', thickness: '0.58 mm', weight: '11.7604 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Annecy', code: 'AN', swatches: 6, colors: ['ZE-AN-021-1B', 'ZE-AN-051-1B', 'ZE-AN-031-1B', 'ZE-AN-041-1B', 'ZE-AN-042-1B', 'ZE-AN-061-1B'], spec: { oekotex: false, linen: false, features: ['Satin Weave', 'Linen-like', 'Pastoral Style'], composition: 'Polyester 100%', lightBlockage: '80%~95%', thickness: '0.62 mm', weight: '8.3032 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Taranto', code: 'TA', swatches: 5, colors: ['ZE-TA-011-1B', 'ZE-TA-041-1B', 'ZE-TA-051-1B', 'ZE-TA-042-1B', 'ZE-TA-101-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Silky and Smooth', 'Fresh and Elegant'], composition: 'Polyester 100%', lightBlockage: '80%', thickness: '0.41 mm', weight: '5.9098 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      { name: 'Nuuk-fjord', code: 'NF', swatches: 5, colors: ['ZE-NF-011-1A', 'ZE-NF-021-1A', 'ZE-NF-051-1A', 'ZE-NF-041-1A', 'ZE-NF-101-1A'], spec: { oekotex: true, linen: false, features: ['Wider Stripes', 'Broad Vision', 'Simple and Elegant', 'Exquisite'], composition: 'Polyester 100%', lightBlockage: '80%~95%', thickness: '0.42 mm', weight: '4.8165 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Bilbao', code: 'BB', swatches: 5, colors: ['ZE-BB-011-1B', 'ZE-BB-021-1B', 'ZE-BB-041-1B', 'ZE-BB-043-1B', 'ZE-BB-101-1B'], spec: { oekotex: true, linen: false, features: ['Simple and Fresh Color', 'Textured', 'Soft and Mellow'], composition: 'Polyester 100%', lightBlockage: '80%~95%', thickness: '0.63 mm', weight: '8.5987 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+    ],
+    'light-filtering': [
+      { name: 'Reykjavík', code: 'RK', swatches: 5, colors: ['ZE-RK-011-1A', 'ZE-RK-021-1A', 'ZE-RK-041-1A', 'ZE-RK-061-1A', 'ZE-RK-071-1A'], spec: { oekotex: true, linen: true, features: ['Natural Linen Blended', 'Rustic Charm', 'Farmhouse Style'], composition: 'Polyester 95%  ·  Linen 5%', lightBlockage: '50%~80%', thickness: '0.26 mm', weight: '3.339 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: 'Yes', antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Hardangervidda', code: 'HA', swatches: 5, colors: ['ZE-HA-011-1A', 'ZE-HA-031-1A', 'ZE-HA-051-1A', 'ZE-HA-071-1A', 'ZE-HA-041-1A'], spec: { oekotex: true, linen: false, features: ['Exquisite and Elegant', 'Smooth Surface', 'Simple Color'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.36 mm', weight: '4.1368 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Dunkirk', code: 'DN', swatches: 5, colors: ['ZE-DN-021-1A', 'ZE-DN-031-1A', 'ZE-DN-041-1A', 'ZE-DN-061-1A', 'ZE-DN-101-1A'], spec: { oekotex: true, linen: false, features: ['Linen-like Texture', 'Smooth and Silky'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.33 mm', weight: '5.0824 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Cape Town', code: 'CT', swatches: 5, colors: ['ZE-CT-011-1A', 'ZE-CT-063-1A', 'ZE-CT-042-1A', 'ZE-CT-043-1A', 'ZE-CT-051-1A'], spec: { oekotex: true, linen: false, features: ['Linen-like Texture', 'Woven', 'Organic Feel'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.50 mm', weight: '6.7076 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Luang Prabang', code: 'LPG', swatches: 6, colors: ['ZE-LPG-021-1A', 'ZE-LPG-031-1A', 'ZE-LPG-051-1A', 'ZE-LPG-041-1A', 'ZE-LPG-061-1A', 'ZE-LPG-062-1A'], spec: { oekotex: true, linen: false, features: ['Fine Yarn', 'Linen-like Texture', 'Privacy Protection'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.40 mm', weight: '5.6143 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: 'Yes', antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Toledo', code: 'TOD', swatches: 5, colors: ['ZE-TOD-011-1A', 'ZE-TOD-021-1A', 'ZE-TOD-031-1A', 'ZE-TOD-041-1A', 'ZE-TOD-042-1A'], spec: { oekotex: true, linen: false, features: ['Functional', 'Waterproof', 'Fire-retardant', 'Sun Shading', 'Mold-proof and Zero Formaldehyde', 'Woven and Textured'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.53 mm', weight: '7.8304 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 },{ name: 'AATCC\n35', stars: 3.5 }] } },
+      { name: 'Lancaster', code: 'LC', swatches: 6, colors: ['ZE-LC-041-1A', 'ZE-LC-021-1A', 'ZE-LC-051-1A', 'ZE-LC-042-1A', 'ZE-LC-061-1A', 'ZE-LC-101-1A'], spec: { oekotex: true, linen: false, features: ['Wool-like Touch', 'Linen-like Texture', 'Anti-wrinkle', 'Satin Weave'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.43 mm', weight: '5.0824 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Linz', code: 'LZ', swatches: 5, colors: ['ZE-LZ-021-1A', 'ZE-LZ-022-1A', 'ZE-LZ-041-1A', 'ZE-LZ-051-1A', 'ZE-LZ-042-1A'], spec: { oekotex: true, linen: false, features: ['Silver Ion Antimicrobial Fabric', 'Linen-like Texture', 'Smooth and Silky'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.38 mm', weight: '4.6539 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: 'Yes', antimicrobial: 'Yes', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 }] } },
+      { name: 'Verona', code: 'VO', swatches: 4, colors: ['ZE-VO-011-1A', 'ZE-VO-051-1A', 'ZE-VO-031-1A', 'ZE-VO-041-1A'], spec: { oekotex: true, linen: false, features: ['Waterproof', 'Oil-proof', 'Stain-proof', 'Linen-like Texture'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.37 mm', weight: '5.0824 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 },{ name: 'AATCC\n35', stars: 4 }] } },
+      { name: 'Newcastle', code: 'NC', swatches: 6, colors: ['ZE-NC-011-1A', 'ZE-NC-021-1A', 'ZE-NC-041-1A', 'ZE-NC-042-1A', 'ZE-NC-051-1A', 'ZE-NC-101-1A'], spec: { oekotex: true, linen: false, features: ['Silver Ion Antimicrobial Fabric', 'Linen-like Texture', 'Smooth and Silky'], composition: 'Polyester 100%', lightBlockage: '50%~80%', thickness: '0.50 mm', weight: '6.0871 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', waterRepellency: null, antimicrobial: 'Yes', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD3884', stars: 2.5 },{ name: 'AATCC\n35', stars: 3 }] } },
+    ],
+  },
+};
+// ── ROLLER SHADES DATA ────────────────────────────────────────────────────
+const ROLLER_SHADES = {
+  categories: [
+    { id: 'blackout',        label: 'Blackout',       cls: 'blackout', desc: '11 fabrics' },
+    { id: 'light-filtering', label: 'Light Filtering', cls: 'lf',       desc: '4 fabrics'  },
+    { id: 'sheer',           label: 'Sheer',           cls: 'sheer',    desc: '2 fabrics'  },
+  ],
+  fabrics: {
+    'blackout': [
+      { name: 'Manchester', code: 'MC', swatches: 6, colors: ['RL-MC-043-1B', 'RL-MC-101-1B', 'RL-MC-031-1B', 'RL-MC-022-1B', 'RL-MC-011-1B', 'RL-MC-021-1B'], spec: { oekotex: true, linen: false, features: ['Privacy Protection', 'Water-proof', 'Heat-insulating & Energy-efficient', 'Long-lasting', 'Wrinkle-proof'], composition: 'PVC 53%  ·  Polyester 47%', lightBlockage: '95%+', thickness: '0.32 mm', weight: '8.8646 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', coating: 'Dual Color, PVC Coating on both sides', upf: '30+', soundAbsorption: '5–10 dB', ratings: [{ name: 'AATCC\n61-2003', stars: 4 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 4 },{ name: 'ISO\n105-E03', stars: 2.5 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 2.5 },{ name: 'AATCC\n35', stars: 4 },{ name: 'AATCC\n118-2022', stars: 3.5 }] } },
+      { name: 'Miami', code: 'MM', swatches: 6, colors: ['RL-MM-011-1', 'RL-MM-021-1', 'RL-MM-022-1', 'RL-MM-051-1', 'RL-MM-023-1', 'RL-MM-041-1'], spec: { oekotex: true, linen: false, features: ['Privacy Protection', 'Heat-insulating & Energy-efficient', 'Dimensionally Stable', 'Long-lasting', 'Wrinkle-proof'], composition: 'PVC 55%  ·  Polyester 45%', lightBlockage: '95%+', thickness: '0.43 mm', weight: '10.6376 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', coating: 'White Foam Coating', upf: '40+', waterRepellency: 'Yes', soundAbsorption: '5-10 dB', ratings: [{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 4 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 4 },{ name: 'AATCC\n118-2022', stars: 2.5 }] } },
+      { name: 'Dublin', code: 'DL', swatches: 6, colors: ['RL-DL-011-1B', 'RL-DL-021-1B', 'RL-DL-041-1B', 'RL-DL-043-1B', 'RL-DL-071-1B', 'RL-DL-072-1B'], spec: { oekotex: true, linen: false, features: ['Cationic-finished', 'Jacquard Designs', 'Excellent Color Fastness', 'Privacy Protection', 'Heat-insulating & Energy-efficient', 'Dimensionally Stable', 'Long-lasting', 'Wrinkle-proof'], composition: 'PVC 55%  ·  Polyester 45%', lightBlockage: '95%+', thickness: '0.50 mm', weight: '9.4556 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Yarn-dyeing', coating: 'White Foam Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 4 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      { name: 'Yellowknife', code: 'KT', swatches: 5, colors: ['RL-KT-021-1B', 'RL-KT-051-1B', 'RL-KT-041-1B', 'RL-KT-042-1B', 'RL-KT-043-1B'], spec: { oekotex: true, linen: false, features: ['Double-sided Same Color', 'Cationic-finished', 'Privacy Protection', 'Heat-insulating & Energy-efficient', 'Dimensionally Stable', 'Long-lasting', 'Wrinkle-proof'], composition: 'Polyester 90%  ·  TPU 10%', lightBlockage: '95%+', thickness: '0.60 mm', weight: '9.7511 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', fabricLamination: 'Triple-layer bonded fabric with black film core', upf: '40+', ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Hamburg', code: 'HB', swatches: 3, colors: ['RL-HB-021-1B', 'RL-HB-041-1B', 'RL-HB-043-1B'], spec: { oekotex: true, linen: false, features: ['Smooth', 'Wear Resistant', 'Heat-insulating', 'Noise Reducing'], composition: 'Polyester 100%', lightBlockage: '95%+', thickness: '0.49 mm', weight: '9.7511 oz/yd²', rollWidth: '78.74 / 90.55 in', weaving: 'Woven & Dyeing', coating: 'Dual Color, PVC Coating on one side and White PVC Foam Coating on the opposite side', ratings: [{ name: 'AATCC\n61-2003', stars: 4 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 4 },{ name: 'ISO\n105-E03', stars: 2.5 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Malta', code: 'MAL', swatches: 4, colors: ['RL-MAL-011-1B', 'RL-MAL-012-1B', 'RL-MAL-041-1B', 'RL-MAL-031-1B'], spec: { oekotex: true, linen: true, oekotexNote: 'Linen-Containing Fabrics', features: ['Privacy Protection', 'Heat-insulating & Energy-efficient', 'Natural Linen Blended', 'Eco-friendly'], composition: 'PVC 56.5%  ·  Polyester 41.2%  ·  Linen 2.3%', lightBlockage: '95%+', thickness: '0.50 mm', weight: '8.7168 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Dyeing', coating: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3.5 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Saint-Etienne', code: 'SI', swatches: 1, colors: ['RL-SI-021-1B'], spec: { oekotex: true, linen: true, oekotexNote: 'Linen-Containing Fabrics', features: ['Natural Linen', 'Fresh Pastoral Style', 'Privacy Protection', 'Heat-insulating & Energy-efficient', 'Dimensionally Stable', 'Long-lasting', 'Wrinkle-proof'], composition: 'PVC 46%  ·  Polyester 43%  ·  Linen 11%', lightBlockage: '95%+', thickness: '0.58 mm', weight: '10.6376 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', coating: 'White Foam Coating', waterRepellency: 'Yes', ratings: [{ name: 'AATCC\n61-2003', stars: 4 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3 },{ name: 'AATCC\n118-2022', stars: 2.5 }] } },
+      { name: 'York', code: 'YK', swatches: 1, colors: ['RL-YK-011-1B'], spec: { oekotex: true, linen: true, oekotexNote: 'Linen-Containing Fabrics', features: ['Natural Linen', 'Fresh Pastoral Style', 'Dimensionally Stable', 'Privacy Protection', 'Heat-insulating & Energy-efficient', 'Long-lasting', 'Wrinkle-proof'], composition: 'PVC 47%  ·  Polyester 45%  ·  Linen 8%', lightBlockage: '95%+', thickness: '0.50 mm', weight: '9.7511 oz/yd²', rollWidth: '118.11 in', weaving: 'Woven & Dyeing', coating: 'White Foam Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 4 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Brno', code: 'BN', swatches: 6, colors: ['RL-BN-011-1B', 'RL-BN-051-1B', 'RL-BN-111-1B', 'RL-BN-041-1B', 'RL-BN-042-1B', 'RL-BN-043-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Linen-like', 'Heat-insulating', 'Noise Reducing'], composition: 'Polyester 60%  ·  Acrylic Polymers 40%', lightBlockage: '95%+', thickness: '0.57 mm', weight: '11.524 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Yarn-dyeing', coating: 'Dual Color, PVC Coating on one side and White PVC Foam Coating on the opposite side', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      { name: 'Valletta', code: 'VT', swatches: 5, colors: ['RL-VT-011-1B', 'RL-VT-041-1B', 'RL-VT-031-1B', 'RL-VT-042-1B', 'RL-VT-061-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Linen-like', 'Heat-insulating', 'Noise Reducing'], composition: 'Polyester 60%  ·  Acrylic Polymers 40%', lightBlockage: '95%+', thickness: '0.68 mm', weight: '11.2285 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Yarn-dyeing', coating: 'Dual Color, PVC Coating on one side and White PVC Foam Coating on the opposite side', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      // FIX: Colmar swatches corrected from 6 → 4
+      { name: 'Colmar', code: 'CO', swatches: 4, colors: ['RL-CO-011-1B', 'RL-CO-041-1B', 'RL-CO-071-1B', 'RL-CO-042-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Linen-like', 'Heat-insulating', 'Noise Reducing'], composition: 'Polyester 100%', lightBlockage: '80%–95%', thickness: '0.51 mm', weight: '11.2285 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Yarn-dyeing', coating: 'Dual Color, PVC Coating on one side and White PVC Foam Coating on the opposite side', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 4 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+    ],
+    'light-filtering': [
+      { name: 'Stuttgart', code: 'SU', swatches: 3, colors: ['RL-SU-021-1B', 'RL-SU-041-1B', 'RL-SU-043-1B'], spec: { oekotex: true, linen: false, features: ['Smooth', 'Durable'], composition: 'Polyester 100%', lightBlockage: '50%–80%', thickness: '0.32 mm', weight: '5.6143 oz/yd²', rollWidth: '78.74 / 90.55 in', weaving: 'Woven & Dyeing', coating: 'Clear Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      { name: 'Faro', code: 'FR', swatches: 6, colors: ['RL-FR-011-1B', 'RL-FR-031-1B', 'RL-FR-111-1B', 'RL-FR-081-1B', 'RL-FR-082-1B', 'RL-FR-041-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Linen-like'], composition: 'Polyester 60%  ·  Acrylic Polymers 40%', lightBlockage: '50%–', thickness: '0.38 mm', weight: '5.9098 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Yarn-dyeing', coating: null, ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      { name: 'Kotor', code: 'KOT', swatches: 5, colors: ['RL-KOT-011-1B', 'RL-KOT-041-1B', 'RL-KOT-031-1B', 'RL-KOT-042-1B', 'RL-KOT-061-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Linen-like'], composition: 'Polyester 100%', lightBlockage: '50%–80%', thickness: '0.48 mm', weight: '6.0575 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Yarn-dyeing', coating: 'Clear Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+      // FIX: Porto swatches corrected from 5 → 4
+      { name: 'Porto', code: 'POR', swatches: 4, colors: ['RL-POR-011-1B', 'RL-POR-041-1B', 'RL-POR-071-1B', 'RL-POR-042-1B'], spec: { oekotex: true, linen: false, features: ['Textured', 'Linen-like'], composition: 'Polyester 100%', lightBlockage: '50%–80%', thickness: '0.35 mm', weight: '6.2052 oz/yd²', rollWidth: '110.24 in', weaving: 'Woven & Yarn-dyeing', coating: 'Clear Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3 }] } },
+    ],
+    'sheer': [
+      { name: 'Lecce', code: 'LEC', swatches: 5, colors: ['RL-LEC-011-1B', 'RL-LEC-012-1B', 'RL-LEC-041-1B', 'RL-LEC-042-1B', 'RL-LEC-043-1B'], spec: { oekotex: true, linen: false, features: ['Offer Good Scenery Visibility'], composition: 'Polyester 100%', lightBlockage: '50%–', thickness: '0.34 mm', weight: '4.1368 oz/yd²', rollWidth: '78.74 in', weaving: 'Woven & Dyeing', coating: 'Clear Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 3.5 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+      { name: 'Aarhus', code: 'AR', swatches: 6, colors: ['RL-AR-011-1B', 'RL-AR-111-1B', 'RL-AR-052-1B', 'RL-AR-042-1B', 'RL-AR-071-1B', 'RL-AR-081-1B'], spec: { oekotex: true, linen: false, features: ['Offer Good Scenery Visibility', 'Textured', 'Linen-like'], composition: 'Polyester 100%', lightBlockage: '50%–', thickness: '0.42 mm', weight: '3.2504 oz/yd²', rollWidth: '78.74 in', weaving: 'Woven & Yarn-dyeing', coating: 'Clear Coating', ratings: [{ name: 'AATCC\n61-2003', stars: 3 },{ name: 'AATCC16.3\nISO105-B02\nAATCC16-2004', stars: 3 },{ name: 'ASTM\nD2261-13', stars: 4 },{ name: 'ASTM\nD3884', stars: 3.5 }] } },
+    ],
+  },
+};
+// ── STATE ─────────────────────────────────────────────────────────────────
+let view      = 'home';
+let productId = null;
+let catId     = null;
+let fabricId  = null;
+
+// ── URL PARAMS ────────────────────────────────────────────────────────────
+const _params     = new URLSearchParams(window.location.search);
+const pickMode    = _params.get('mode') === 'pick';
+const pickProduct = _params.get('product'); // 'roller'|'zebra'|'honeycomb'|'drapery'
+const fromBoothMap = _params.get('from') === 'booth-map';
+const deepLinkFab  = _params.get('fab');   // e.g. 'RL-FR', 'ZE-RK', 'HC-AS', 'CT-WF'
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function getProductData() {
+  if (productId === 'honeycomb') return HONEYCOMB;
+  if (productId === 'zebra')     return ZEBRA;
+  if (productId === 'roller')    return ROLLER_SHADES;
+  return DRAPERY;
+}
+function linenGroup(fabric) {
+  const s = fabric.spec;
+  if (productId === 'zebra' || productId === 'roller') {
+    if (s.linen === true) return 'linen';
+    const feats = s.features || [];
+    if (feats.some(f => /linen/i.test(f))) return 'linen-like';
+    return 'standard';
+  }
+  if (productId === 'drapery') {
+    const hasLinen = s.oekotexNote && s.oekotexNote.toLowerCase().includes('linen');
+    if (hasLinen) return 'linen';
+    return 'standard';
+  }
+  return 'standard';
+}
+function imgFabric(fabric, colorCode) {
+  if (!colorCode) return '';
+  const dir = productId === 'honeycomb' ? 'images/honeycomb'
+            : productId === 'zebra'     ? 'images/zebra'
+            : productId === 'roller'    ? 'images/roller'
+            :                             'images/drapery';
+  return `${dir}/${colorCode}.jpeg`;
+}
+// Try .jpg if .jpeg fails; then show a styled placeholder (not hidden) so card layout is preserved
+function onImgError(el, fallbackBg) {
+  el.onerror = null;
+  const src = el.src || '';
+  if (!el._triedJpg && src.toLowerCase().endsWith('.jpeg')) {
+    el._triedJpg = true;
+    el.onerror = () => onImgError(el, fallbackBg);
+    el.src = src.slice(0, -5) + '.jpg';
+    return;
+  }
+  // Both extensions failed
+  if (fallbackBg) {
+    // Swatch/card: keep element visible as a coloured block so the card shape stays intact
+    el.style.background = fallbackBg;
+    el.style.minHeight = '120px';
+    el.style.display = 'block';
+  } else {
+    // Hero image: hide element AND its container so no blank gap appears
+    el.style.display = 'none';
+    if (el.parentElement) el.parentElement.style.display = 'none';
+  }
+}
+// Card preview: use the first color code of the fabric
+function cardPreviewImg(f) {
+  return (f.colors && f.colors[0]) || '';
+}
+function currentFabric() {
+  return getProductData().fabrics[catId]?.[fabricId];
+}
+function productLabel() {
+  if (productId === 'honeycomb') return 'Honeycomb Shades';
+  if (productId === 'zebra')     return 'Zebra Shades';
+  if (productId === 'roller')    return 'Roller Shades';
+  return 'Drapery & Roman Shades';
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+function showHome()          { view='home';     productId=null; catId=null; fabricId=null; render(); }
+function showProduct(pid)    { view='product';  productId=pid;  catId=null; fabricId=null; render(); }
+function showCategory(id)    { view='category'; catId=id;       fabricId=null;             render(); }
+function showDetail(idx)     { view='detail';   fabricId=idx;                              render(); }
+
+// Jump directly to a fabric detail page from the collection index
+function goToCollection(pId, cId, fIdx) {
+  productId = pId; catId = cId; fabricId = fIdx;
+  view = 'detail'; render(); window.scrollTo(0,0);
+}
+
+// Build a flat sorted list of all collections across all products
+function buildCollectionIndex() {
+  const items = [];
+  const add = (pid, data) => Object.entries(data.fabrics).forEach(([cId, fabrics]) =>
+    fabrics.forEach((f, i) => items.push({ name: f.name, code: f.code, product: pid, catId: cId, idx: i })));
+  add('roller', ROLLER_SHADES);
+  add('zebra', ZEBRA);
+  add('honeycomb', HONEYCOMB);
+  add('drapery', DRAPERY);
+  items.sort((a, b) => a.name.localeCompare(b.name));
+  return items;
+}
+
+// Add every color in the current fabric to the builder at once
+function pickAllColors() {
+  const fabric = currentFabric();
+  const allColors = Array.from({length: fabric.swatches}, (_, i) => ({
+    name: fabric.name, code: fabric.code,
+    colorNum: (fabric.colors && fabric.colors[i]) || '',
+    swatchIndex: i, sourceProduct: productId,
+  }));
+  sessionStorage.setItem('cfgPickedFabrics', JSON.stringify(allColors));
+  window.location.href = 'configurator.html';
+}
+
+// ── STAR RENDERER ─────────────────────────────────────────────────────────
+function renderStars(n) {
+  const MAX = 5; let out = '';
+  for (let i=1;i<=MAX;i++) {
+    if (n >= i)        out += `<span class="star-full">★</span>`;
+    else if (n>=i-0.5) out += `<span class="star-half">★</span>`;
+    else               out += `<span class="star-empty">★</span>`;
+  }
+  return out;
+}
+
+// ── SPEC CARD HELPERS ─────────────────────────────────────────────────────
+function ratingsHtml(ratings) {
+  if (!ratings || !ratings.length) return '';
+  const boxes = ratings.map(r => `
+    <div class="test-box">
+      <div class="test-box-name">${r.name}</div>
+      <hr class="test-box-divider">
+      <div class="test-stars">${renderStars(r.stars)}</div>
+    </div>`).join('');
+  return `<div class="test-ratings-section"><div class="test-ratings-label">Rating</div><div class="test-ratings-grid">${boxes}</div></div>`;
+}
+
+function renderDraperySpecCard(fabric) {
+  const s = fabric.spec;
+  const oekoBadge = s.oekotex ? `<div class="oekotex-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#2D6A2D" stroke-width="1"/><polyline points="3.5,7 6,9.5 10.5,4.5" stroke="#2D6A2D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>OEKO-TEX® Certified</div>` : '';
+  const linenBadge = s.oekotexNote ? `<div class="linen-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 12 C7 12 2 8 2 5 A5 5 0 0 1 12 5 C12 8 7 12 7 12Z" stroke="#8A5C00" stroke-width="1.2" fill="#FDE08A" fill-opacity="0.5"/><line x1="7" y1="5" x2="7" y2="12" stroke="#8A5C00" stroke-width="1"/><line x1="7" y1="7" x2="4.5" y2="5.5" stroke="#8A5C00" stroke-width="0.9"/><line x1="7" y1="8.5" x2="9.5" y2="7" stroke="#8A5C00" stroke-width="0.9"/></svg>Linen-Containing</div>` : '';
+  const certBadges = (oekoBadge||linenBadge) ? `<div class="cert-badges">${oekoBadge}${linenBadge}</div>` : '';
+  const pills = s.features.map(f=>`<span class="feature-pill">${f}</span>`).join('');
+  const rows = [['Composition',s.composition],['Light Blockage',s.lightBlockage],['Weight',s.weight],['Roll Width',s.rollWidth],['Weaving',s.weaving],s.coating?['Coating',s.coating]:null].filter(Boolean).map(([l,v])=>`<div class="spec-row"><span class="spec-label">${l}</span><span class="spec-value">${v}</span></div>`).join('');
+  return `<div class="spec-card"><div class="spec-card-header"><div class="spec-card-name">${fabric.name}</div><div class="spec-card-code">${fabric.code}</div>${certBadges}</div><div class="spec-features">${pills}</div><div class="spec-table">${rows}</div>${ratingsHtml(s.ratings)}</div>`;
+}
+
+function renderHCSpecCard(fabric) {
+  const s = fabric.spec;
+  const nwBadge = s.weaving.startsWith('Non-woven') ? `<div class="nonwoven-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="4" width="12" height="1.4" rx="0.7" fill="#1A5C7A"/><rect x="1" y="6.3" width="12" height="1.4" rx="0.7" fill="#1A5C7A" opacity="0.6"/><rect x="1" y="8.6" width="12" height="1.4" rx="0.7" fill="#1A5C7A" opacity="0.3"/><path d="M3 2.5 Q7 1 11 2.5" stroke="#1A5C7A" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>Non-woven</div>` : '';
+  const certBadges = nwBadge ? `<div class="cert-badges">${nwBadge}</div>` : '';
+  const pills = s.features.map(f=>`<span class="feature-pill">${f}</span>`).join('');
+  const rows = [['Cell Size',s.cellSize],['Composition',s.composition],['Light Blockage',s.lightBlockage],['Weight',s.weight],['Roll Width',s.rollWidth],['Weaving',s.weaving],s.upf?['UPF',s.upf]:null,s.waterRepellency?['Water Repellency',s.waterRepellency]:null].filter(Boolean).map(([l,v])=>`<div class="spec-row"><span class="spec-label">${l}</span><span class="spec-value">${v}</span></div>`).join('');
+  return `<div class="spec-card"><div class="spec-card-header"><div class="spec-card-name">${fabric.name}</div><div class="spec-card-code">${fabric.code}</div>${certBadges}</div><div class="spec-features">${pills}</div><div class="spec-table">${rows}</div>${ratingsHtml(s.ratings)}</div>`;
+}
+
+function renderZebraSpecCard(fabric) {
+  const s = fabric.spec;
+  const oekoBadge = s.oekotex ? `<div class="oekotex-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#2D6A2D" stroke-width="1"/><polyline points="3.5,7 6,9.5 10.5,4.5" stroke="#2D6A2D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>OEKO-TEX® Certified</div>` : '';
+  const linenBadge = s.linen ? `<div class="linen-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 12 C7 12 2 8 2 5 A5 5 0 0 1 12 5 C12 8 7 12 7 12Z" stroke="#8A5C00" stroke-width="1.2" fill="#FDE08A" fill-opacity="0.5"/><line x1="7" y1="5" x2="7" y2="12" stroke="#8A5C00" stroke-width="1"/><line x1="7" y1="7" x2="4.5" y2="5.5" stroke="#8A5C00" stroke-width="0.9"/><line x1="7" y1="8.5" x2="9.5" y2="7" stroke="#8A5C00" stroke-width="0.9"/></svg>Linen-Containing</div>` : '';
+  const certBadges = (oekoBadge||linenBadge) ? `<div class="cert-badges">${oekoBadge}${linenBadge}</div>` : '';
+  const pills = s.features.map(f=>`<span class="feature-pill">${f}</span>`).join('');
+  const rows = [['Composition',s.composition],['Light Blockage',s.lightBlockage],['Thickness',s.thickness],['Weight',s.weight],['Roll Width',s.rollWidth],['Weaving',s.weaving],s.waterRepellency?['Water Repellency',s.waterRepellency]:null,s.antimicrobial?['Antimicrobial',s.antimicrobial]:null].filter(Boolean).map(([l,v])=>`<div class="spec-row"><span class="spec-label">${l}</span><span class="spec-value">${v}</span></div>`).join('');
+  return `<div class="spec-card"><div class="spec-card-header"><div class="spec-card-name">${fabric.name}</div><div class="spec-card-code">${fabric.code}</div>${certBadges}</div><div class="spec-features">${pills}</div><div class="spec-table">${rows}</div>${ratingsHtml(s.ratings)}</div>`;
+}
+
+function renderRollerSpecCard(fabric) {
+  const s = fabric.spec;
+  const oekoBadge = s.oekotex ? `<div class="oekotex-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#2D6A2D" stroke-width="1"/><polyline points="3.5,7 6,9.5 10.5,4.5" stroke="#2D6A2D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>OEKO-TEX® Certified</div>` : '';
+  const linenBadge = s.linen ? `<div class="linen-badge"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 12 C7 12 2 8 2 5 A5 5 0 0 1 12 5 C12 8 7 12 7 12Z" stroke="#8A5C00" stroke-width="1.2" fill="#FDE08A" fill-opacity="0.5"/><line x1="7" y1="5" x2="7" y2="12" stroke="#8A5C00" stroke-width="1"/><line x1="7" y1="7" x2="4.5" y2="5.5" stroke="#8A5C00" stroke-width="0.9"/><line x1="7" y1="8.5" x2="9.5" y2="7" stroke="#8A5C00" stroke-width="0.9"/></svg>Linen-Containing</div>` : '';
+  const certBadges = (oekoBadge||linenBadge) ? `<div class="cert-badges">${oekoBadge}${linenBadge}</div>` : '';
+  const pills = s.features.map(f=>`<span class="feature-pill">${f}</span>`).join('');
+  const rows = [['Composition',s.composition],['Light Blockage',s.lightBlockage],s.thickness?['Thickness',s.thickness]:null,['Weight',s.weight],['Roll Width',s.rollWidth],['Weaving',s.weaving],s.coating?['Coating',s.coating]:null,s.fabricLamination?['Fabric Lamination',s.fabricLamination]:null,s.upf?['UPF',s.upf]:null,s.waterRepellency?['Water Repellency',s.waterRepellency]:null,s.soundAbsorption?['Sound Absorption',s.soundAbsorption]:null].filter(Boolean).map(([l,v])=>`<div class="spec-row"><span class="spec-label">${l}</span><span class="spec-value">${v}</span></div>`).join('');
+  return `<div class="spec-card"><div class="spec-card-header"><div class="spec-card-name">${fabric.name}</div><div class="spec-card-code">${fabric.code}</div>${certBadges}</div><div class="spec-features">${pills}</div><div class="spec-table">${rows}</div>${ratingsHtml(s.ratings)}</div>`;
+}
+
+function renderSpecCard(fabric) {
+  if (productId === 'honeycomb') return renderHCSpecCard(fabric);
+  if (productId === 'zebra')     return renderZebraSpecCard(fabric);
+  if (productId === 'roller')    return renderRollerSpecCard(fabric);
+  return renderDraperySpecCard(fabric);
+}
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  document.getElementById('app').innerHTML =
+    view==='home'     ? renderHome()     :
+    view==='product'  ? renderProduct()  :
+    view==='category' ? renderCategory() :
+                        renderDetail();
+}
+
+// HOME ─────────────────────────────────────────────────────────────────────
+function renderHome() {
+  const collectionChips = buildCollectionIndex().map(item =>
+    `<div class="collection-chip" onclick="goToCollection('${item.product}','${item.catId}',${item.idx})">
+       <span class="chip-dot chip-${item.product}"></span>
+       ${item.name}
+       <span class="chip-code">${item.code}</span>
+     </div>`
+  ).join('');
+
+  return `
+    <div class="main view">
+      <div class="product-grid">
+        <div class="product-card roller" onclick="showProduct('roller')">
+          <svg class="product-card-icon" viewBox="0 0 40 40" fill="none"><g stroke="#7A5C8A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="36" height="3" rx="1.5" fill="#7A5C8A" fill-opacity="0.2"/><line x1="2" y1="8" x2="2" y2="37"/><line x1="38" y1="8" x2="38" y2="37"/><line x1="2" y1="14" x2="38" y2="14"/><line x1="2" y1="21" x2="38" y2="21"/><line x1="2" y1="28" x2="38" y2="28"/><line x1="2" y1="37" x2="38" y2="37"/><line x1="14" y1="37" x2="14" y2="40"/><line x1="26" y1="37" x2="26" y2="40"/></g></svg>
+          <div class="product-card-title">Roller<br>Shades</div>
+          <div class="product-card-meta">17 fabrics · Blackout, Light Filtering &amp; Sheer</div>
+          <div class="product-card-arrow">→</div>
+        </div>
+        <div class="product-card zebra" onclick="showProduct('zebra')">
+          <svg class="product-card-icon" viewBox="0 0 40 40" fill="none"><g stroke="#3A6B8A" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="36" height="36" rx="3" fill="none"/><rect x="2" y="9" width="36" height="6" rx="1" fill="#3A6B8A" fill-opacity="0.15"/><rect x="2" y="23" width="36" height="6" rx="1" fill="#3A6B8A" fill-opacity="0.15"/><line x1="2" y1="9" x2="38" y2="9"/><line x1="2" y1="15" x2="38" y2="15"/><line x1="2" y1="23" x2="38" y2="23"/><line x1="2" y1="29" x2="38" y2="29"/></g></svg>
+          <div class="product-card-title">Zebra<br>Shades</div>
+          <div class="product-card-meta">15 fabrics · Blackout &amp; Light Filtering</div>
+          <div class="product-card-arrow">→</div>
+        </div>
+        <div class="product-card honeycomb" onclick="showProduct('honeycomb')">
+          <svg class="product-card-icon" viewBox="0 0 40 46" fill="none"><g stroke="#4A7C59" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="10,2 16,5.5 16,12.5 10,16 4,12.5 4,5.5" fill="none"/><polygon points="26,2 32,5.5 32,12.5 26,16 20,12.5 20,5.5" fill="none"/><polygon points="18,16 24,19.5 24,26.5 18,30 12,26.5 12,19.5" fill="none"/><polygon points="34,16 40,19.5 40,26.5 34,30 28,26.5 28,19.5" fill="none"/><polygon points="10,30 16,33.5 16,40.5 10,44 4,40.5 4,33.5" fill="none"/><polygon points="26,30 32,33.5 32,40.5 26,44 20,40.5 20,33.5" fill="none"/></g></svg>
+          <div class="product-card-title">Honeycomb<br>Shades</div>
+          <div class="product-card-meta">16 fabrics · Blackout &amp; Light Filtering</div>
+          <div class="product-card-arrow">→</div>
+        </div>
+        <div class="product-card drapery" onclick="showProduct('drapery')">
+          <svg class="product-card-icon" viewBox="0 0 40 50" fill="none"><g stroke="#8B5E3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M 2,49 L 2,19 A 18,18 0 0,1 38,19 L 38,49 Z"/><line x1="20" y1="19" x2="20" y2="49"/><line x1="20" y1="19" x2="4" y2="11"/><line x1="20" y1="19" x2="10" y2="2"/><line x1="20" y1="19" x2="20" y2="1"/><line x1="20" y1="19" x2="30" y2="2"/><line x1="20" y1="19" x2="36" y2="11"/><line x1="2" y1="26" x2="38" y2="26"/><line x1="2" y1="33" x2="38" y2="33"/><line x1="2" y1="40" x2="38" y2="40"/></g></svg>
+          <div class="product-card-title">Drapery &amp;<br>Roman Shades</div>
+          <div class="product-card-meta">6 fabrics · Blackout &amp; Light Filtering</div>
+          <div class="product-card-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Collection name quick-search -->
+      <div class="collection-index">
+        <div class="collection-index-header">
+          <span class="collection-index-title">Browse by Collection Name</span>
+          <div class="collection-index-line"></div>
+        </div>
+        <div class="collection-chips">${collectionChips}</div>
+      </div>
+
+      <!-- ── FABRIC UPGRADE SERVICES ── -->
+      <div class="upgrade-section">
+        <div class="upgrade-section-label">Services</div>
+        <div class="upgrade-card" onclick="window.open('https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2FFabric%20upgrade%20options.pdf?alt=media','_blank')">
+          <div class="upgrade-card-icon">✨</div>
+          <div class="upgrade-card-body">
+            <div class="upgrade-card-title">Fabric Upgrade Services</div>
+            <div class="upgrade-card-sub">View available upgrade options and premium fabric add-ons</div>
+          </div>
+          <div class="upgrade-card-arrow">→</div>
+        </div>
+      </div>
+
+    </div>`;
+}
+
+// PRODUCT ──────────────────────────────────────────────────────────────────
+function renderProduct() {
+  const data=getProductData(), pLabel=productLabel();
+  const cards = data.categories.map(cat=>`
+    <div class="category-card ${cat.cls}" onclick="showCategory('${cat.id}')">
+      <div class="category-tag ${cat.cls}">${cat.label}</div>
+      <div class="category-card-title">${pLabel}</div>
+      <div class="category-card-count">${cat.desc}</div>
+      <div class="category-card-arrow">→</div>
+    </div>`).join('');
+  return `
+    <div class="breadcrumb">
+      <span class="breadcrumb-link" onclick="showHome()">Fabric Catalog</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-current">${pLabel}</span>
+    </div>
+    <div class="main view">
+      <div class="page-title">${pLabel}</div>
+      <div class="page-subtitle">Select a light control category to browse fabrics</div>
+      <div class="category-grid">${cards}</div>
+      <div class="upgrade-section">
+        <div class="upgrade-section-label">Services</div>
+        <div class="upgrade-card" onclick="window.open('https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2FFabric%20upgrade%20options.pdf?alt=media','_blank')">
+          <div class="upgrade-card-icon">✨</div>
+          <div class="upgrade-card-body">
+            <div class="upgrade-card-title">Fabric Upgrade Services</div>
+            <div class="upgrade-card-sub">View available upgrade options and premium fabric add-ons</div>
+          </div>
+          <div class="upgrade-card-arrow">→</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// CATEGORY ─────────────────────────────────────────────────────────────────
+function fabricCard(f, i) {
+  // Zebra: show top of image so colors are visible (not the sheer center band)
+  const previewPos = productId === 'zebra' ? ' style="object-position:top"' : '';
+  return `
+    <div class="fabric-card" onclick="showDetail(${i})">
+      <img class="fabric-card-preview"
+           src="${imgFabric(f, cardPreviewImg(f))}"
+           alt="${f.name}"${previewPos}
+           onerror="onImgError(this,'#EDE8E0')">
+      <div class="fabric-card-body">
+        <div>
+          <div class="fabric-card-name">${f.name}</div>
+          <div class="fabric-card-code">${f.code}</div>
+        </div>
+        <div class="fabric-card-colors">${f.swatches} colors</div>
+      </div>
+    </div>`;
+}
+
+function renderCategory() {
+  const data=getProductData(), cat=data.categories.find(c=>c.id===catId), fabrics=data.fabrics[catId], pLabel=productLabel();
+  let fabricsHtml;
+  if (productId === 'honeycomb') {
+    const groups=[]; const seen={};
+    fabrics.forEach((f,i)=>{ const cs=f.spec.cellSize; if(!seen[cs]){seen[cs]=true;groups.push({cellSize:cs,items:[]});} groups.find(g=>g.cellSize===cs).items.push({f,i}); });
+    fabricsHtml = groups.map(g=>{
+      const m=g.cellSize.match(/^(\w+)\s+\((.+)\)$/);
+      const label=m?m[1]+' Cell':g.cellSize, sizeTag=m?m[2]:'';
+      return `<div class="cell-group"><div class="cell-group-header"><span class="cell-group-label">${label}</span><span class="cell-group-size">${sizeTag}</span><div class="cell-group-line"></div></div><div class="fabric-grid">${g.items.map(({f,i})=>fabricCard(f,i)).join('')}</div></div>`;
+    }).join('');
+  } else if (productId==='drapery'||productId==='zebra'||productId==='roller') {
+    const groupMap={linen:[],  'linen-like':[], standard:[]};
+    fabrics.forEach((f,i)=>{ groupMap[linenGroup(f)].push({f,i}); });
+    const groupDefs=[{key:'linen',label:'Linen'},{key:'linen-like',label:'Linen Like'},{key:'standard',label:'Standard'}];
+    const nonEmpty=groupDefs.filter(g=>groupMap[g.key].length>0);
+    if (nonEmpty.length<=1) {
+      fabricsHtml=`<div class="fabric-grid">${fabrics.map((f,i)=>fabricCard(f,i)).join('')}</div>`;
+    } else {
+      fabricsHtml=nonEmpty.map(g=>{
+        const items=groupMap[g.key];
+        return `<div class="cell-group"><div class="cell-group-header"><span class="cell-group-label">${g.label}</span><span class="cell-group-size">${items.length} fabric${items.length!==1?'s':''}</span><div class="cell-group-line"></div></div><div class="fabric-grid">${items.map(({f,i})=>fabricCard(f,i)).join('')}</div></div>`;
+      }).join('');
+    }
+  } else {
+    fabricsHtml=`<div class="fabric-grid">${fabrics.map((f,i)=>fabricCard(f,i)).join('')}</div>`;
+  }
+  return `
+    <div class="breadcrumb">
+      <span class="breadcrumb-link" onclick="showHome()">Fabric Catalog</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-link" onclick="showProduct('${productId}')">${pLabel}</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-current">${cat.label}</span>
+    </div>
+    <div class="main view">
+      <div class="page-title">${cat.label}</div>
+      <div class="page-subtitle">${pLabel} · ${fabrics.length} fabrics</div>
+      ${fabricsHtml}
+    </div>`;
+}
+
+// DETAIL ───────────────────────────────────────────────────────────────────
+function renderDetail() {
+  const data=getProductData(), fabric=currentFabric(), cat=data.categories.find(c=>c.id===catId), pLabel=productLabel();
+
+  // FIX: Hamburg (HB) & Stuttgart (SU) use natural fit to prevent text crop
+  const isNaturalFit = ['HB','SU'].includes(fabric.code);
+
+  const swatchItems = Array.from({length: fabric.swatches}, (_,i) => {
+    const colorNum = (fabric.colors && fabric.colors[i]) || '';
+    const imgEl = `<img src="${imgFabric(fabric, colorNum)}" alt="${colorNum}" onerror="onImgError(this,'#EDE8E0')">`;
+    const labelEl = `<div class="swatch-info"><div class="swatch-color-num">${colorNum}</div></div>`;
+    const pickBtn = `<button class="swatch-pick-btn" onclick="pickColor(${i})">+ Add to Builder</button>`;
+    return `<div class="swatch-item${isNaturalFit ? ' swatch-natural' : ''}">${imgEl}${labelEl}${pickBtn}</div>`;
+  }).join('');
+
+  const heroImg = fabric.colors && fabric.colors[0]
+    ? `<div class="fabric-hero"><img src="${imgFabric(fabric, fabric.colors[0])}" alt="${fabric.name}" onerror="onImgError(this)"></div>`
+    : '';
+
+  return `
+    <div class="breadcrumb">
+      <span class="breadcrumb-link" onclick="showHome()">Fabric Catalog</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-link" onclick="showProduct('${productId}')">${pLabel}</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-link" onclick="showCategory('${catId}')">${cat.label}</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-current">${fabric.name}</span>
+    </div>
+    <div class="main view">
+      ${heroImg}
+      <div class="page-title">${fabric.name} <span style="font-weight:400;color:var(--muted);font-size:18px">(${fabric.code})</span></div>
+      <div class="page-subtitle">${cat.label} · ${pLabel}</div>
+      <div class="detail-layout">
+        <div class="detail-left">${renderSpecCard(fabric)}</div>
+        <div class="detail-right">
+          <div class="swatch-section-title">Available Colors · ${fabric.swatches} options</div>
+          <button class="add-all-btn" onclick="pickAllColors()">＋ Add All ${fabric.swatches} Colors to Builder</button>
+          <div class="swatch-grid">${swatchItems}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── PICK MODE FUNCTIONS ────────────────────────────────────────────────────
+function pickColor(swatchIndex) {
+  const fabric   = currentFabric();
+  const colorNum = (fabric.colors && fabric.colors[swatchIndex]) || '';
+  sessionStorage.setItem('cfgPickedFabric', JSON.stringify({
+    name:          fabric.name,
+    code:          fabric.code,
+    colorNum:      colorNum,
+    swatchIndex:   swatchIndex,
+    sourceProduct: productId,   // 'roller' | 'zebra' | 'honeycomb' | 'drapery'
+  }));
+  window.location.href = 'configurator.html';
+}
+
+function cancelPick() {
+  // Return to configurator without picking anything
+  window.location.href = 'configurator.html';
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+if (pickMode) {
+  document.getElementById('pickBanner').classList.add('active');
+  document.getElementById('app').classList.add('pick-mode');
+  const validProducts = ['roller', 'zebra', 'honeycomb', 'drapery'];
+  if (pickProduct && validProducts.includes(pickProduct)) {
+    productId = pickProduct;
+    view = 'product';
+  }
+}
+
+// ── DEEP-LINK from Booth Map (?fab=RL-FR&from=booth-map) ─────────────────
+if (deepLinkFab) {
+  // Map prefix → product id
+  const prefixMap = { RL: 'roller', ZE: 'zebra', HC: 'honeycomb', CT: 'drapery', RM: 'drapery' };
+  const parts = deepLinkFab.split('-');
+  const prefix = parts[0];
+  const shortCode = parts.slice(1).join('-');
+  const pid = prefixMap[prefix];
+  if (pid) {
+    // Search all categories in that product for the fabric
+    const datasets = {
+      roller: ROLLER_SHADES, zebra: ZEBRA, honeycomb: HONEYCOMB, drapery: DRAPERY
+    };
+    const data = datasets[pid];
+    let found = false;
+    for (const [cId, fabrics] of Object.entries(data.fabrics)) {
+      const idx = fabrics.findIndex(f => f.code === shortCode);
+      if (idx >= 0) {
+        productId = pid; catId = cId; fabricId = idx; view = 'detail';
+        found = true; break;
+      }
+    }
+  }
+}
+
+render();
+
+// ── BOOTH MAP BACK BUTTON ─────────────────────────────────────────────────
+if (fromBoothMap) {
+  const btn = document.createElement('a');
+  btn.href = 'booth-map.html';
+  btn.innerHTML = '← Booth Map';
+  btn.style.cssText = [
+    'position:fixed', 'bottom:24px', 'left:50%', 'transform:translateX(-50%)',
+    'background:#1D4E6B', 'color:#fff', 'font-size:14px', 'font-weight:700',
+    'padding:12px 24px', 'border-radius:50px', 'text-decoration:none',
+    'box-shadow:0 4px 20px rgba(0,0,0,0.25)', 'z-index:999',
+    'white-space:nowrap', 'letter-spacing:0.3px',
+    '-webkit-tap-highlight-color:transparent'
+  ].join(';');
+  document.body.appendChild(btn);
+}
+
+
+</script>
+<script src="client-session.js?v=5"></script>
+</body>
+</html>

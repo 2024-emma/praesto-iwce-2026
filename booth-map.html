@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Booth Map — Praesto #1422</title>
+  <style>
+    :root {
+      --bg:       #F4F1EC;
+      --card:     #FFFFFF;
+      --border:   #E0DAD2;
+      --accent:   #1D4E6B;
+      --accent2:  #C9AA71;
+      --text:     #1C1C1E;
+      --muted:    #78716C;
+      --radius:   12px;
+      --shadow:   0 2px 8px rgba(0,0,0,0.08);
+
+      /* Swatch row colors */
+      --color-roller:    #d6e0ea;
+      --color-roller-t:  #1D4E6B;
+      --color-zebra:     #dde0d0;
+      --color-zebra-t:   #2a4020;
+      --color-hc:        #e8d98a;
+      --color-hc-t:      #5c4500;
+      --color-curtain:   #ede8e0;
+      --color-curtain-t: #5c4a3a;
+
+      --highlight: #f59e0b;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── TOPBAR ───────────────────────────────────────────────────────────── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 200;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo { font-size: 14px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .topbar-logo span { font-weight: 300; color: var(--muted); font-size: 12px; }
+    .booth-badge {
+      background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      padding: 3px 8px; border-radius: 20px;
+    }
+
+    /* ── SEARCH BAR ───────────────────────────────────────────────────────── */
+    .search-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      position: sticky; top: 56px; z-index: 190;
+    }
+    .search-inner {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0 14px; height: 40px;
+    }
+    .search-inner svg { flex-shrink: 0; color: var(--muted); }
+    .search-inner input {
+      flex: 1; border: none; background: transparent;
+      font-size: 14px; color: var(--text); outline: none;
+    }
+    .search-inner input::placeholder { color: var(--muted); }
+    .search-clear {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 18px; padding: 0; line-height: 1;
+      display: none;
+    }
+    .search-clear.visible { display: block; }
+    .search-count {
+      font-size: 12px; color: var(--accent); font-weight: 700;
+      white-space: nowrap; display: none;
+    }
+    .search-count.visible { display: block; }
+
+    /* ── WALL TABS ────────────────────────────────────────────────────────── */
+    .wall-tabs {
+      display: flex; gap: 0;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 106px; z-index: 180;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .wall-tabs::-webkit-scrollbar { display: none; }
+    .wall-tab {
+      flex: 1; min-width: 110px;
+      padding: 11px 14px;
+      font-size: 12px; font-weight: 700;
+      color: var(--muted);
+      background: none; border: none; cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      white-space: nowrap; text-align: center;
+    }
+    .wall-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── MAIN ─────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 16px 100px; max-width: 800px; margin: 0 auto; }
+    .wall-view { display: none; }
+    .wall-view.active { display: block; }
+
+    /* ── SECTION HEADING ──────────────────────────────────────────────────── */
+    .section-block { margin-bottom: 28px; }
+    .section-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 10px; padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+    .row-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted);
+      margin: 12px 0 6px; padding-left: 2px;
+    }
+
+    /* ── SWATCH GRID (9-col) ──────────────────────────────────────────────── */
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 480px) {
+      .swatch-row { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    }
+
+    /* ── SWATCH GRID (5-col for Zebra wall) ──────────────────────────────── */
+    .swatch-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .swatch {
+      aspect-ratio: 3/4;
+      border-radius: 6px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding: 4px 3px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s, border-color 0.12s, opacity 0.15s;
+      position: relative; overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+    }
+    .swatch:active { transform: scale(0.94); }
+    .swatch .swatch-code {
+      font-size: 8px; font-weight: 800; letter-spacing: 0.3px;
+      text-align: center; line-height: 1.2;
+      word-break: break-all;
+    }
+    /* Bigger text for 5-col zebra swatches */
+    .swatch-row-5 .swatch .swatch-code { font-size: 9px; }
+
+    /* Swatch type colors */
+    .swatch.roller  { background: var(--color-roller); }
+    .swatch.roller .swatch-code { color: var(--color-roller-t); }
+    .swatch.zebra   { background: var(--color-zebra); }
+    .swatch.zebra .swatch-code  { color: var(--color-zebra-t); }
+    /* Zebra stripe hint */
+    .swatch.zebra::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent 0px, transparent 5px,
+        rgba(0,0,0,0.06) 5px, rgba(0,0,0,0.06) 8px
+      );
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .swatch.honeycomb { background: var(--color-hc); }
+    .swatch.honeycomb .swatch-code { color: var(--color-hc-t); }
+    .swatch.curtain {
+      background: var(--color-curtain);
+      border-radius: 6px 6px 0 0;
+    }
+    .swatch.curtain .swatch-code { color: var(--color-curtain-t); }
+    .swatch.empty { background: #f0ece6; opacity: 0.3; cursor: default; pointer-events: none; }
+
+    /* Curtain hanging effect */
+    .swatch.curtain::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 3px; height: 8px;
+      background: #b0a090; border-radius: 0 0 2px 2px;
+    }
+
+    /* Highlight state (search) */
+    .swatch.highlight {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+      transform: scale(1.06);
+      z-index: 2;
+    }
+    .swatch.dimmed { opacity: 0.2; }
+
+    /* ── COMPONENT STRIPS (Pegboard style) ───────────────────────────────── */
+    .component-section { margin-bottom: 0; }
+    .comp-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .comp-group-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 14px; padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+    .comp-strip-item {
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .comp-strip-item:last-child { margin-bottom: 0; }
+    .comp-strip-meta {
+      display: flex; align-items: baseline; gap: 8px;
+      margin-bottom: 3px;
+    }
+    .comp-strip-code {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--accent); flex-shrink: 0;
+    }
+    .comp-strip-name {
+      font-size: 11px; color: var(--muted); line-height: 1.3;
+    }
+    .comp-strip-bar {
+      border-radius: 5px;
+      width: 100%;
+      display: flex; align-items: center; padding: 0 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+      border: 1px solid rgba(0,0,0,0.07);
+      transition: filter 0.12s;
+      overflow: hidden;
+      position: relative;
+    }
+    .comp-strip-bar::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 40%;
+      background: rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    .comp-strip-item:active .comp-strip-bar { filter: brightness(0.88); }
+    .comp-strip-item.highlight .comp-strip-bar {
+      outline: 3px solid var(--highlight);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.3);
+    }
+    .comp-strip-item.dimmed { opacity: 0.15; }
+
+    /* ── SHADE DISPLAY CARDS ──────────────────────────────────────────────── */
+    .shade-display-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .shade-display-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.12s, box-shadow 0.12s, opacity 0.15s;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .shade-display-card:active { opacity: 0.75; }
+    .disp-pos {
+      font-size: 9px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .disp-type {
+      font-size: 13px; font-weight: 800; color: var(--text);
+      margin-bottom: 4px; line-height: 1.3;
+    }
+    .disp-system {
+      font-size: 11px; font-weight: 600; color: var(--accent);
+    }
+    .shade-display-card.highlight {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+    }
+    .shade-display-card.dimmed { opacity: 0.2; }
+
+    /* ── CABINET SECTION ──────────────────────────────────────────────────── */
+    .cabinet-sub-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent);
+      margin: 20px 0 10px; padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+    .cabinet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .cabinet-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.12s, box-shadow 0.12s, opacity 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .cabinet-card:active { opacity: 0.75; }
+    .cabinet-card.highlight {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+    }
+    .cabinet-card.dimmed { opacity: 0.2; }
+    .cab-pos {
+      font-size: 9px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .cab-type { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 4px; line-height: 1.3; }
+
+    /* ── DETAIL PANEL ─────────────────────────────────────────────────────── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 300; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .overlay.visible { opacity: 1; pointer-events: all; }
+
+    .detail-panel {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 0 0 env(safe-area-inset-bottom, 0);
+      z-index: 400;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.34, 1.2, 0.64, 1);
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .detail-panel.open { transform: translateY(0); }
+    .detail-handle {
+      width: 36px; height: 4px; border-radius: 2px;
+      background: #d1d5db;
+      margin: 12px auto 0;
+    }
+    .detail-inner { padding: 16px 24px 32px; }
+    .detail-type-badge {
+      display: inline-block;
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .detail-code {
+      font-size: 22px; font-weight: 900; letter-spacing: -0.5px;
+      color: var(--accent); margin-bottom: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .detail-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px; line-height: 1.4; }
+    .detail-location {
+      background: var(--bg); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .detail-location-title {
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .location-breadcrumb {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .loc-crumb {
+      font-size: 13px; font-weight: 700; color: var(--text);
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px;
+    }
+    .loc-sep { color: var(--muted); font-size: 12px; }
+    .detail-close {
+      position: absolute; top: 16px; right: 20px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--bg); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: var(--muted);
+    }
+    /* Extra info rows in detail panel */
+    .detail-extras {
+      background: var(--bg); border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .detail-extras-title {
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .detail-extra-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-extra-row:last-child { border-bottom: none; }
+    .detail-extra-key {
+      font-size: 12px; color: var(--muted); font-weight: 600;
+    }
+    .detail-extra-val {
+      font-size: 12px; font-weight: 800; color: var(--text);
+    }
+    .detail-extra-link {
+      font-size: 12px; font-weight: 800; color: var(--accent);
+      text-decoration: none;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .detail-extra-link:active { opacity: 0.7; }
+    .detail-extras-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .detail-extras-header .detail-extras-title { margin-bottom: 0; }
+    .detail-spec-edit-btn {
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 6px; padding: 3px 10px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .detail-spec-edit-btn.save-mode {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .detail-spec-input {
+      font-size: 12px; font-weight: 800; color: var(--text);
+      border: 1.5px solid var(--accent); border-radius: 6px;
+      padding: 3px 8px; background: #fff;
+      font-family: inherit; text-align: right;
+      max-width: 160px; min-width: 80px; width: 100%;
+    }
+
+    /* ── EDIT MODE ───────────────────────────────────────────────────────── */
+    .edit-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 6px 12px;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+      text-decoration: none;
+    }
+    .edit-btn.active {
+      background: var(--accent); border-color: var(--accent);
+      color: #fff;
+    }
+    .edit-banner {
+      background: var(--accent); color: #fff;
+      text-align: center; font-size: 12px; font-weight: 700;
+      padding: 8px 16px; letter-spacing: 0.3px;
+      display: none;
+    }
+    .edit-banner.visible { display: block; }
+
+    /* Edit overlay on each swatch */
+    body.edit-mode .swatch:not(.empty) {
+      cursor: text;
+    }
+    body.edit-mode .swatch:not(.empty)::before {
+      content: '✎';
+      position: absolute; top: 3px; right: 3px;
+      font-size: 9px; color: var(--accent); opacity: 0.7;
+      z-index: 3;
+    }
+    /* For zebra swatches the ::before is already used for curtain hook,
+       but zebra doesn't use curtain style so this is fine */
+
+    /* Autocomplete dropdown */
+    .ac-wrap {
+      position: relative; z-index: 10;
+    }
+    .ac-input {
+      width: 100%; border: 1.5px solid var(--accent);
+      border-radius: 6px; padding: 5px 8px;
+      font-size: 11px; font-weight: 700; color: var(--text);
+      background: #fff; outline: none;
+    }
+    .ac-dropdown {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      max-height: 200px; overflow-y: auto; z-index: 500;
+      display: none; margin-top: 2px;
+    }
+    .ac-dropdown.open { display: block; }
+    .ac-option {
+      padding: 8px 12px; cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ac-option:last-child { border-bottom: none; }
+    .ac-option:hover, .ac-option.focused { background: #EDF3F7; }
+    .ac-opt-code {
+      font-size: 10px; font-weight: 800; color: var(--accent);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      white-space: nowrap;
+    }
+    .ac-opt-name { font-size: 11px; color: var(--text); }
+    .ac-opt-type { font-size: 10px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+    /* Edit swatch popup */
+    .edit-swatch-modal {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 600; display: none;
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .edit-swatch-modal.open { display: flex; }
+    .edit-swatch-box {
+      background: #fff; border-radius: 16px;
+      padding: 20px; width: 100%; max-width: 360px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    }
+    .edit-swatch-title {
+      font-size: 13px; font-weight: 800; color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .edit-swatch-slot {
+      font-size: 11px; color: var(--muted); margin-bottom: 14px;
+    }
+    .edit-swatch-actions {
+      display: flex; gap: 8px; margin-top: 14px;
+    }
+    .edit-swatch-cancel {
+      flex: 1; padding: 10px; border: 1.5px solid var(--border);
+      border-radius: 8px; background: none; font-size: 13px;
+      font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .edit-swatch-reset {
+      padding: 10px 14px; border: 1.5px solid #e0d0c8;
+      border-radius: 8px; background: none; font-size: 13px;
+      font-weight: 700; color: #a05030; cursor: pointer;
+    }
+
+/* Catalog link button in detail panel */
+    .detail-catalog-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; margin-top: 14px; padding: 12px;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      text-decoration: none;
+    }
+    .detail-catalog-btn:active { opacity: 0.85; }
+
+    /* ── NO RESULTS ───────────────────────────────────────────────────────── */
+    .no-results {
+      text-align: center; padding: 40px 20px;
+      color: var(--muted); font-size: 14px;
+      display: none;
+    }
+    .no-results.visible { display: block; }
+
+    @media (max-width: 600px) {
+      .shade-display-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .cabinet-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 400px) {
+      .shade-display-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">PRAESTO <span>Window Furnishings</span></div>
+    <div class="booth-badge">#1422</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <a href="configurator.html" class="edit-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+      Builder
+    </a>
+    <button class="edit-btn" id="editBtn" onclick="toggleEditMode()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit
+    </button>
+  </div>
+</div>
+<div class="edit-banner" id="editBanner">✎ Edit Mode — tap any fabric swatch to reassign it</div>
+
+<!-- ── SEARCH ── -->
+<div class="search-wrap">
+  <div class="search-inner">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by code or name…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">×</button>
+    <span class="search-count" id="searchCount"></span>
+  </div>
+</div>
+
+<!-- ── WALL TABS ── -->
+<div class="wall-tabs">
+  <button class="wall-tab active"  onclick="switchWall('components')">🔩 Component Wall</button>
+  <button class="wall-tab"         onclick="switchWall('zebra')">〰️ Fabric Wall 1</button>
+  <button class="wall-tab"         onclick="switchWall('fabric')">🧵 Fabric Wall 2</button>
+  <button class="wall-tab"         onclick="switchWall('shades')">🪟 Shade Displays</button>
+  <button class="wall-tab"         onclick="switchWall('cabinet')">🗄️ Cabinet</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════════════════════════════════════════════
+       WALL 1: COMPONENT WALL
+  ══════════════════════════════════════════════ -->
+  <div class="wall-view active" id="wall-components">
+    <div class="component-section" id="comp-section-zebra"></div>
+    <div class="component-section" id="comp-section-motor"></div>
+    <div class="component-section" id="comp-section-roller"></div>
+    <div class="component-section" id="comp-section-roman"></div>
+    <div class="component-section" id="comp-section-venetian"></div>
+    <div class="component-section" id="comp-section-cellular"></div>
+    <div class="no-results" id="no-results-comp">No matching components found.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       WALL 2: ZEBRA FABRIC WALL
+  ══════════════════════════════════════════════ -->
+  <div class="wall-view" id="wall-zebra">
+    <div class="section-block">
+      <div class="section-label">Zebra Shades — Fabric Swatches</div>
+      <div class="row-label">Row 1 · Slots 1–5</div>
+      <div class="swatch-row-5" id="row-ze-1"></div>
+      <div class="row-label">Row 2 · Slots 6–10</div>
+      <div class="swatch-row-5" id="row-ze-2"></div>
+      <div class="row-label">Row 3 · Slots 11–15</div>
+      <div class="swatch-row-5" id="row-ze-3"></div>
+    </div>
+    <div class="no-results" id="no-results-zebra">No matching swatches found.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       WALL 3: RIGHT FABRIC WALL
+  ══════════════════════════════════════════════ -->
+  <div class="wall-view" id="wall-fabric">
+    <div class="section-block">
+      <div class="section-label">Roller Shades — Fabric Swatches</div>
+      <div class="row-label">Row 1 · Slots 1–9</div>
+      <div class="swatch-row" id="row-roller-1"></div>
+      <div class="row-label">Row 2 · Slots 1–9</div>
+      <div class="swatch-row" id="row-roller-2"></div>
+    </div>
+    <div class="section-block">
+      <div class="section-label">Honeycomb Shades — Fabric Swatches</div>
+      <div class="row-label">Row 3 · Slots 1–9</div>
+      <div class="swatch-row" id="row-hc-1"></div>
+      <div class="row-label">Row 4 · Slots 1–9</div>
+      <div class="swatch-row" id="row-hc-2"></div>
+    </div>
+    <div class="section-block">
+      <div class="section-label">Curtain Samples — Hanging</div>
+      <div class="row-label">Row 5 · Slots 1–8</div>
+      <div class="swatch-row" id="row-curtain"></div>
+    </div>
+    <div class="no-results" id="no-results-fabric">No matching swatches found.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       WALL 4: SHADE DISPLAYS
+  ══════════════════════════════════════════════ -->
+  <div class="wall-view" id="wall-shades">
+    <div class="section-block">
+      <div class="section-label">Right Wall — Full Shade Displays</div>
+      <div class="shade-display-grid" id="shade-display-grid"></div>
+    </div>
+    <div class="no-results" id="no-results-shades">No matching displays found.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       WALL 5: CABINET
+  ══════════════════════════════════════════════ -->
+  <div class="wall-view" id="wall-cabinet">
+    <div class="section-block">
+      <div class="section-label">Cabinet — No-Drill Samples</div>
+      <div class="cabinet-sub-label" style="margin-top:0">Cabinet Shades</div>
+      <div class="cabinet-grid" id="cabinet-grid"></div>
+      <div class="cabinet-sub-label">Comparison / Backup Shades</div>
+      <div class="cabinet-grid" id="comparison-grid"></div>
+    </div>
+    <div class="no-results" id="no-results-cabinet">No matching shades found.</div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ── EDIT SWATCH MODAL ── -->
+<div class="edit-swatch-modal" id="editSwatchModal">
+  <div class="edit-swatch-box">
+    <div class="edit-swatch-title" id="editModalTitle">Assign Fabric</div>
+    <div class="edit-swatch-slot" id="editModalSlot"></div>
+    <div class="ac-wrap">
+      <input class="ac-input" id="acInput" placeholder="Type fabric name or code…"
+             autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="ac-dropdown" id="acDropdown"></div>
+    </div>
+    <div class="edit-swatch-actions">
+      <button class="edit-swatch-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="edit-swatch-reset" onclick="resetSlot()">Reset</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── DETAIL PANEL ── -->
+<div class="overlay" id="overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-handle"></div>
+  <button class="detail-close" onclick="closeDetail()">×</button>
+  <div class="detail-inner">
+    <div class="detail-type-badge" id="detailBadge"></div>
+    <div class="detail-code" id="detailCode"></div>
+    <div class="detail-name" id="detailName"></div>
+    <div class="detail-location">
+      <div class="detail-location-title">📍 Location in Booth</div>
+      <div class="location-breadcrumb" id="detailLocation"></div>
+    </div>
+    <div class="detail-extras" id="detailExtras" style="display:none">
+      <div class="detail-extras-header">
+        <div class="detail-extras-title">📋 Specifications</div>
+        <button class="detail-spec-edit-btn" id="specEditBtn" onclick="toggleSpecEdit()" style="display:none">✎ Edit</button>
+      </div>
+      <div id="detailExtraRows"></div>
+    </div>
+    <a class="detail-catalog-btn" id="detailCatalogBtn" href="#" target="_blank" style="display:none">
+      View in Fabric Catalog →
+    </a>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════════════════
+
+// ── Zebra Fabric Wall ────────────────────────────────────────────────────
+const ZEBRA_SWATCH_DATA = {
+  'row-ze-1': {
+    section: 'Zebra Shades', row: 'Row 1', type: 'zebra', wallName: 'Zebra Fabric Wall',
+    slots: [
+      { code: 'ZE-LPG', name: 'Zebra Fabric — LPG' },
+      { code: 'ZE-DN',  name: 'Zebra Fabric — DN' },
+      { code: 'ZE-TOD', name: 'Zebra Fabric — TOD' },
+      { code: 'ZE-RM',  name: 'Zebra Fabric — RM' },
+      { code: 'ZE-AN',  name: 'Zebra Fabric — AN' },
+    ]
+  },
+  'row-ze-2': {
+    section: 'Zebra Shades', row: 'Row 2', type: 'zebra', wallName: 'Zebra Fabric Wall',
+    slots: [
+      { code: 'ZE-CT',  name: 'Zebra Fabric — CT' },
+      { code: 'ZE-LZ',  name: 'Zebra Fabric — LZ' },
+      { code: 'ZE-NC',  name: 'Zebra Fabric — NC' },
+      { code: 'ZE-RK',  name: 'Zebra Fabric — RK' },
+      { code: 'ZE-TA',  name: 'Zebra Fabric — TA' },
+    ]
+  },
+  'row-ze-3': {
+    section: 'Zebra Shades', row: 'Row 3', type: 'zebra', wallName: 'Zebra Fabric Wall',
+    slots: [
+      { code: 'ZE-LC',  name: 'Zebra Fabric — LC' },
+      { code: 'ZE-VO',  name: 'Zebra Fabric — VO' },
+      { code: 'ZE-NF',  name: 'Zebra Fabric — NF' },
+      { code: 'ZE-HA',  name: 'Zebra Fabric — HA' },
+      { code: 'ZE-BB',  name: 'Zebra Fabric — BB' },
+    ]
+  },
+};
+
+// ── Right Fabric Wall ────────────────────────────────────────────────────
+const SWATCH_DATA = {
+  'row-roller-1': {
+    section: 'Roller Shades', row: 'Row 1', type: 'roller', wallName: 'Right Fabric Wall',
+    slots: [
+      { code: 'RL-FR',  name: 'Roller Fabric — FR' },
+      { code: 'RL-BN',  name: 'Roller Fabric — BN' },
+      { code: 'RL-SU',  name: 'Roller Fabric — SU' },
+      { code: 'RL-HB',  name: 'Roller Fabric — HB' },
+      { code: 'RL-KOT', name: 'Roller Fabric — KOT' },
+      { code: 'RL-VT',  name: 'Roller Fabric — VT' },
+      { code: 'RL-LEC', name: 'Roller Fabric — LEC' },
+      { code: 'RL-AR',  name: 'Roller Fabric — AR' },
+      { code: 'RL-POR', name: 'Roller Fabric — POR' },
+    ]
+  },
+  'row-roller-2': {
+    section: 'Roller Shades', row: 'Row 2', type: 'roller', wallName: 'Right Fabric Wall',
+    slots: [
+      { code: 'RL-CO',  name: 'Roller Fabric — CO' },
+      { code: 'RL-MC',  name: 'Roller Fabric — MC' },
+      { code: 'RL-MAL', name: 'Roller Fabric — MAL' },
+      { code: 'RL-MM',  name: 'Roller Fabric — MM' },
+      { code: 'RL-DL',  name: 'Roller Fabric — DL' },
+      { code: 'RL-SI',  name: 'Roller Fabric — SI' },
+      { code: 'RL-YK',  name: 'Roller Fabric — YK' },
+      { code: 'RL-KT',  name: 'Roller Fabric — KT' },
+      { code: 'Backup',  name: 'Backup' },
+    ]
+  },
+  'row-hc-1': {
+    section: 'Honeycomb Shades', row: 'Row 3', type: 'honeycomb', wallName: 'Right Fabric Wall',
+    slots: [
+      { code: 'HC-MB-A',  name: 'Honeycomb — MB-A' },
+      { code: 'HC-TX',    name: 'Honeycomb — TX' },
+      { code: 'HC-DS',    name: 'Honeycomb — DS' },
+      { code: 'HC-MN',    name: 'Honeycomb — MN' },
+      { code: 'HC-LS',    name: 'Honeycomb — LS' },
+      { code: 'HC-PL',    name: 'Honeycomb — PL' },
+      { code: 'HC-PL-B',  name: 'Honeycomb — PL-B' },
+      { code: 'HC-SD',    name: 'Honeycomb — SD' },
+      { code: 'HC-SD-B',  name: 'Honeycomb — SD-B' },
+    ]
+  },
+  'row-hc-2': {
+    section: 'Honeycomb Shades', row: 'Row 4', type: 'honeycomb', wallName: 'Right Fabric Wall',
+    slots: [
+      { code: 'HC-SR',    name: 'Honeycomb — SR' },
+      { code: 'HC-SR-B',  name: 'Honeycomb — SR-B' },
+      { code: 'HC-BS',    name: 'Honeycomb — BS' },
+      { code: 'HC-CG',    name: 'Honeycomb — CG' },
+      { code: 'HC-NK-B',  name: 'Honeycomb — NK-B' },
+      { code: 'HC-PV-B',  name: 'Honeycomb — PV-B' },
+      { code: 'HC-AS-B',  name: 'Honeycomb — AS-B' },
+      null, null,
+    ]
+  },
+  'row-curtain': {
+    section: 'Curtains', row: 'Row 5', type: 'curtain', wallName: 'Right Fabric Wall',
+    slots: [
+      { code: 'CT-WF',  name: 'Curtain — WF' },
+      { code: 'CT-SV',  name: 'Curtain — SV' },
+      { code: 'CT-DE',  name: 'Curtain — DE' },
+      { code: 'CT-QA',  name: 'Curtain — QA' },
+      { code: 'CT-TOL', name: 'Curtain — TOL' },
+      { code: 'CT-FA',  name: 'Curtain — FA' },
+      { code: 'CT-WF',  name: 'Curtain — WF' },
+      { code: 'CT-SV',  name: 'Curtain — SV' },
+      null,
+    ]
+  },
+};
+
+// ── Component Wall ───────────────────────────────────────────────────────
+// bar: { color, height, textColor }
+const COMPONENT_DATA = [
+  {
+    id: 'comp-section-zebra',
+    section: 'Zebra Shades',
+    wallName: 'Component Wall',
+    items: [
+      { code: 'SH-BA11-0102', name: 'Roller/Zebra Shades Round Cassette',       bar: { color: '#eeebe6', h: 28, t: '#3a3228' } },
+      { code: 'SH-BB1-0001',  name: 'Roller/Zebra Shades 38mm Roller Tube',     bar: { color: '#f5f5f5', h: 20, t: '#3a3228' } },
+      { code: 'SH-BA11-0132', name: 'Bottom Rail (Zebra Blind)',                 bar: { color: '#e8e4e0', h: 20, t: '#3a3228' } },
+      { code: 'SH-BA11-0108', name: 'Zebra Shades Round Tube',                  bar: { color: '#f5f5f5', h: 18, t: '#3a3228' } },
+    ]
+  },
+  {
+    id: 'comp-section-motor',
+    section: 'Motorization',
+    wallName: 'Component Wall',
+    items: [
+      { code: 'SH-BJ2-0001', name: 'DC Powered Roller Blind Tubular Motor (RM25-LAQ-W1-1.1/20)',            bar: { color: '#2c2c2c', h: 40, t: '#ffffff' } },
+      { code: 'SH-BJ2-0005', name: 'DC Powered Venetian/Cellular/Roman Blind Motor (RV24-OE/L-D3-0.8/30)', bar: { color: '#383838', h: 38, t: '#ffffff' } },
+      { code: 'SH-BJ2-0006', name: 'Rechargeable Battery Wand',                                             bar: { color: '#484848', h: 28, t: '#ffffff' } },
+      { code: 'SH-BJ2-0010', name: 'Solar Panel',                                                           bar: { color: '#1a1a1a', h: 26, t: '#ffffff' } },
+      { code: 'SH-AJ1-0007', name: 'Smart Controller',                                                      bar: { color: '#7a7a7a', h: 26, t: '#ffffff' } },
+      { code: 'SH-BJ2-0008', name: '15-Channel Emitter',                                                    bar: { color: '#c0c0c0', h: 22, t: '#2c2c2c' } },
+    ]
+  },
+  {
+    id: 'comp-section-roller',
+    section: 'Roller Shades',
+    wallName: 'Component Wall',
+    items: [
+      { code: 'SH-BA11-0188', name: 'Roller Shades Headrail',                        bar: { color: '#f0eeea', h: 28, t: '#3a3228' } },
+      { code: 'SH-BA11-0015', name: 'Roller/Zebra Shades 36mm Roller Tube',          bar: { color: '#f5f5f5', h: 20, t: '#3a3228' } },
+      { code: 'SH-BA11-0231', name: 'Roller Shades Bottom Rail (Square)',             bar: { color: '#eeeeee', h: 22, t: '#3a3228' } },
+      { code: 'SH-BA11-0040', name: 'Roller Shades Bottom Rail (Water Droplet)',      bar: { color: '#f0ece6', h: 24, t: '#3a3228' } },
+    ]
+  },
+  {
+    id: 'comp-section-roman',
+    section: 'Roman Shades',
+    wallName: 'Component Wall',
+    items: [
+      { code: 'SH-BA11-0232', name: 'Roman Shades Headrail (Not Compatible with No-drill Component)', bar: { color: '#f0eeea', h: 28, t: '#3a3228' } },
+      { code: 'SH-BA11-0209', name: 'Roman Shades Bottom Rail (C-shape)',                             bar: { color: '#e8e8e8', h: 22, t: '#3a3228' } },
+    ]
+  },
+  {
+    id: 'comp-section-venetian',
+    section: 'Venetian Blinds',
+    wallName: 'Component Wall',
+    items: [
+      { code: 'SH-BA11-0241', name: 'Venetian Shades Tilt Rod',              bar: { color: '#c4c4c4', h: 14, t: '#3a3228' } },
+      { code: 'SH-BA11-0135', name: 'Venetian/Cellular Shades Headrail',     bar: { color: '#d4c4a0', h: 28, t: '#3a2a10' } },
+      { code: 'SH-BA11-0136', name: '25mm Venetian Shades Bottom Rail',      bar: { color: '#b89868', h: 24, t: '#ffffff' } },
+      { code: 'SH-BA11-0137', name: '35mm Venetian Shades Bottom Rail',      bar: { color: '#4a5c3a', h: 28, t: '#ffffff' } },
+    ]
+  },
+  {
+    id: 'comp-section-cellular',
+    section: 'Cellular Shades',
+    wallName: 'Component Wall',
+    items: [
+      { code: 'SH-BA11-0234', name: '25mm Venetian Shades Headrail',         bar: { color: '#b0c0cc', h: 24, t: '#1a2a34' } },
+      { code: 'SH-BA11-0198', name: '38/45mm Cellular Shades Headrail',      bar: { color: '#e8e4e0', h: 30, t: '#3a3228' } },
+      { code: 'SH-BA11-0204', name: '25mm Cellular Shades Bottom Rail',      bar: { color: '#d4b830', h: 22, t: '#3a2a00' } },
+      { code: 'SH-BA11-0205', name: '25mm Cellular Shades Bottom Rail Cover',bar: { color: '#e0c840', h: 18, t: '#3a2a00' } },
+      { code: 'SH-BA11-0202', name: '38mm Cellular Shades Bottom Rail',      bar: { color: '#c8c4c0', h: 26, t: '#3a3228' } },
+      { code: 'SH-BA11-0203', name: '38mm Cellular Shades Bottom Rail Cover',bar: { color: '#a0a0a0', h: 22, t: '#ffffff' } },
+      { code: 'SH-BA11-0200', name: '45mm Cellular Shades Bottom Rail',      bar: { color: '#3a3838', h: 28, t: '#ffffff' } },
+      { code: 'SH-BA11-0201', name: '45mm Cellular Shades Bottom Rail Cover',bar: { color: '#2a2828', h: 24, t: '#ffffff' } },
+    ]
+  },
+];
+
+// ── Shade Displays (Positions 5–12, ordered by physical wall: row1=5,7,9,10 row2=6,8,11,12)
+// catalogCode: the fabric collection code used for catalog deep-link (may differ from full shade code)
+const SHADE_DISPLAYS = [
+  // Row 1
+  { pos: 5,  posKey: 'shade-5',  type: 'Roller Shade',             fabric: 'RL-CO-011-1B',                catalogCode: 'RL-CO',    lightBlocking: 'Blackout',        system: 'Motor-driven (rechargeable) & Smart Control System', systemShort: 'Motor + RF',      installation: 'Drill-mount' },
+  { pos: 7,  posKey: 'shade-7',  type: 'Zebra Shade',              fabric: 'ZE-RK-071-1A',                catalogCode: 'ZE-RK',    lightBlocking: 'Light-filtering', system: 'Motor & Zigbee Control System',                       systemShort: 'Motor + Zigbee',      installation: 'Drill-mount' },
+  { pos: 9,  posKey: 'shade-9',  type: 'Honeycomb Shade',          fabric: 'HC-AS-041-1B',                catalogCode: 'HC-AS-B',  lightBlocking: 'Blackout',        system: 'Motor-driven (rechargeable) & Smart Control System', systemShort: 'Motor + RF',      installation: 'Drill-mount' },
+  { pos: 10, posKey: 'shade-10', type: 'Day & Night Honeycomb',    fabric: 'HC-PV-041-1B + HC-PV-011-1A', catalogCode: 'HC-PV-B',  lightBlocking: 'Light-filtering', system: 'Cordless',                                           systemShort: 'Cordless',           installation: 'Drill-mount' },
+  // Row 2
+  { pos: 6,  posKey: 'shade-6',  type: 'Roller Shade',             fabric: 'RL-MAL-031-1B',               catalogCode: 'RL-MAL',   lightBlocking: 'Blackout',        system: 'Cordless (Free-stop) System',                        systemShort: 'Free-stop Cordless', installation: 'Drill-mount' },
+  { pos: 8,  posKey: 'shade-8',  type: 'Roller Shade',             fabric: 'RL-FR-082-1B',                catalogCode: 'RL-FR',    lightBlocking: 'Light-filtering', system: 'Corded',                                             systemShort: 'Corded',             installation: 'Drill-mount' },
+  { pos: 11, posKey: 'shade-11', type: 'Roman Shade',              fabric: 'CT-FA-081-1A',                catalogCode: 'CT-FA',    lightBlocking: 'Light-filtering', system: 'Motor & Matter Control System',                       systemShort: 'Motor + Matter',      installation: 'Drill-mount' },
+  { pos: 12, posKey: 'shade-12', type: 'Roman Shade', fabric: 'RM-ED-041-1B',                        catalogCode: null,       lightBlocking: 'Blackout',        system: 'Cordless',                                           systemShort: 'Cordless',           installation: 'No Drill' },
+];
+
+// ── Cabinet ──────────────────────────────────────────────────────────────
+const CABINET_SHADES = [
+  { pos: 'z1', posKey: 'cabinet-z1', type: 'Roller Shade',    fabric: 'RL-MC-041-1B',  catalogCode: 'RL-MC',   lightBlocking: 'Blackout',        system: 'Cordless (Free-stop) System',  systemShort: 'Free-stop Cordless',  installation: 'No-drill' },
+  { pos: 'z2', posKey: 'cabinet-z2', type: 'Honeycomb Shade', fabric: 'RL-AR-081-1B',  catalogCode: 'RL-AR',   lightBlocking: 'Light-filtering', system: 'Motor-driven (rechargeable)',   systemShort: 'Motor Rechargeable',  installation: 'No-drill' },
+  { pos: 'z3', posKey: 'cabinet-z3', type: 'Honeycomb Shade', fabric: 'HC-AS-061-1B',  catalogCode: 'HC-AS-B', lightBlocking: 'Blackout',        system: 'Cordless',                     systemShort: 'Cordless',            installation: 'No-drill' },
+  { pos: 'z4', posKey: 'cabinet-z4', type: 'Zebra Shade',     fabric: 'ZE-TA-101-1B',  catalogCode: 'ZE-TA',   lightBlocking: 'Blackout',        system: 'Cordless (Free-stop) System',  systemShort: 'Free-stop Cordless',  installation: 'No-drill' },
+];
+
+const COMPARISON_SHADES = [
+  { pos: 'z13', posKey: 'compare-z13', type: 'Roller Shade',    fabric: 'RL-MC-041-1B', catalogCode: 'RL-MC',   lightBlocking: 'Blackout', system: 'Spring Cordless System',                             systemShort: 'Spring Cordless', installation: 'Drill-mount' },
+  { pos: 'z16', posKey: 'compare-z16', type: 'Honeycomb Shade', fabric: 'HC-AS-061-1B', catalogCode: 'HC-AS-B', lightBlocking: 'Blackout', system: 'Cordless',                                           systemShort: 'Cordless',        installation: 'No-drill' },
+  { pos: '17',  posKey: 'compare-z17', type: 'Honeycomb Shade', fabric: 'HC-AS-041-1B', catalogCode: 'HC-AS-B', lightBlocking: 'Blackout', system: 'Motor-driven (rechargeable) & Smart Control System', systemShort: 'Motor + RF',   installation: 'Drill-mount' },
+  { pos: '18',  posKey: 'compare-z18', type: 'Roman Shade',     fabric: 'CT-FA-081-1A', catalogCode: 'CT-FA',   lightBlocking: 'Blackout', system: 'Motor & Smart Control System',                       systemShort: 'Motor + RF',   installation: 'Drill-mount' },
+];
+
+// ════════════════════════════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════════════════════════════
+
+const TYPE_LABEL = { roller: 'Roller Fabric', zebra: 'Zebra Fabric', honeycomb: 'Honeycomb Fabric', curtain: 'Curtain' };
+const TYPE_COLOR = { roller: '#d6e0ea', zebra: '#dde0d0', honeycomb: '#e8d98a', curtain: '#ede8e0' };
+
+// Helper: build a swatch element and wire click + _detailData
+function buildSwatch(rowId, rowData, slot, i) {
+  const el = document.createElement('div');
+  if (!slot) {
+    el.className = 'swatch empty';
+    return el;
+  }
+  el.className = `swatch ${rowData.type}`;
+  el.dataset.code = slot.code;
+  el.dataset.name = slot.name;
+  el.dataset.rowId = rowId;
+  el.dataset.slot = i + 1;
+  el.innerHTML = `<span class="swatch-code">${slot.code}</span>`;
+  const detailData = {
+    code: slot.code,
+    name: slot.name,
+    type: TYPE_LABEL[rowData.type],
+    color: TYPE_COLOR[rowData.type],
+    location: [rowData.wallName, rowData.section, rowData.row, `Slot ${i + 1}`]
+  };
+  el._detailData = detailData;
+  el.onclick = () => openDetail(el._detailData);
+  return el;
+}
+
+// Render zebra fabric swatches (5-col grid)
+Object.entries(ZEBRA_SWATCH_DATA).forEach(([rowId, rowData]) => {
+  const container = document.getElementById(rowId);
+  if (!container) return;
+  rowData.slots.forEach((slot, i) => {
+    container.appendChild(buildSwatch(rowId, rowData, slot, i));
+  });
+});
+
+// Render right fabric swatches (9-col grid)
+Object.entries(SWATCH_DATA).forEach(([rowId, rowData]) => {
+  const container = document.getElementById(rowId);
+  if (!container) return;
+  rowData.slots.forEach((slot, i) => {
+    container.appendChild(buildSwatch(rowId, rowData, slot, i));
+  });
+});
+
+// Render components as pegboard strips
+COMPONENT_DATA.forEach(section => {
+  const container = document.getElementById(section.id);
+  if (!container) return;
+  const group = document.createElement('div');
+  group.className = 'comp-group';
+  group.innerHTML = `<div class="comp-group-label">${section.section}</div>`;
+
+  section.items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'comp-strip-item';
+    el.dataset.code = item.code;
+    el.dataset.name = item.name;
+
+    const b = item.bar;
+    el.innerHTML = `
+      <div class="comp-strip-meta">
+        <span class="comp-strip-code">${item.code}</span>
+        <span class="comp-strip-name">${item.name}</span>
+      </div>
+      <div class="comp-strip-bar" style="height:${b.h}px; background:${b.color};"></div>
+    `;
+    el.onclick = () => openDetail({
+      code: item.code,
+      name: item.name,
+      type: section.section + ' Component',
+      color: b.color.length > 4 ? b.color : '#1D4E6B',
+      location: [section.wallName, section.section, item.code]
+    });
+    group.appendChild(el);
+  });
+
+  container.appendChild(group);
+});
+
+// Helper: build a shade display card element
+function buildShadeCard(d, wallName, subSection) {
+  const el = document.createElement('div');
+  el.className = 'shade-display-card';
+  el.dataset.code = d.fabric;
+  el.dataset.name = `${d.type}`;
+  el.innerHTML = `
+    <div class="disp-pos">Position ${d.pos}</div>
+    <div class="disp-type">${d.type}</div>
+    <div class="disp-system">${d.systemShort}</div>
+  `;
+  el.onclick = () => openDetail({
+    code: d.type,
+    name: `Position ${d.pos}`,
+    type: 'Shade Display',
+    color: '#1D4E6B',
+    noMono: true,
+    posKey: d.posKey,
+    location: [wallName, subSection, `Position ${d.pos}`],
+    extras: [
+      { key: 'Fabric',         val: d.fabric,        catalogLink: d.catalogCode || d.fabric },
+      { key: 'Light Blocking', val: d.lightBlocking },
+      { key: 'System',         val: d.system },
+      { key: 'Installation',   val: d.installation },
+    ]
+  });
+  return el;
+}
+
+// Render shade displays
+const shadeGrid = document.getElementById('shade-display-grid');
+SHADE_DISPLAYS.forEach(d => shadeGrid.appendChild(buildShadeCard(d, 'Shade Displays', 'Right Wall')));
+
+// Helper: build a cabinet card element
+function buildCabinetCard(d, wallName, subSection) {
+  const el = document.createElement('div');
+  el.className = 'cabinet-card';
+  el.dataset.code = d.fabric;
+  el.dataset.name = `${d.type}`;
+  el.innerHTML = `
+    <div class="cab-pos">Position ${d.pos}</div>
+    <div class="cab-type">${d.type}</div>
+    <div class="disp-system">${d.systemShort}</div>
+  `;
+  el.onclick = () => openDetail({
+    code: d.type,
+    name: `Position ${d.pos}`,
+    type: 'Cabinet Shade',
+    color: '#1D4E6B',
+    noMono: true,
+    posKey: d.posKey,
+    location: ['Cabinet', subSection, `Position ${d.pos}`],
+    extras: [
+      { key: 'Fabric',         val: d.fabric,        catalogLink: d.catalogCode || d.fabric },
+      { key: 'Light Blocking', val: d.lightBlocking },
+      { key: 'System',         val: d.system },
+      { key: 'Installation',   val: d.installation },
+    ]
+  });
+  return el;
+}
+
+// Render cabinet shades
+const cabinetGrid = document.getElementById('cabinet-grid');
+CABINET_SHADES.forEach(d => cabinetGrid.appendChild(buildCabinetCard(d, 'Cabinet', 'Cabinet Shades')));
+
+// Render comparison shades
+const comparisonGrid = document.getElementById('comparison-grid');
+COMPARISON_SHADES.forEach(d => comparisonGrid.appendChild(buildCabinetCard(d, 'Cabinet', 'Comparison / Backup')));
+
+// ════════════════════════════════════════════════════════════════════════════
+// DETAIL PANEL — spec editing state
+// ════════════════════════════════════════════════════════════════════════════
+
+let currentPosKey    = null;   // posKey of currently open shade/cabinet card
+let currentExtrasBase = null;  // original extras array from data
+let specEditMode     = false;  // whether spec edit inputs are shown
+
+const SPEC_STORAGE_KEY = 'praesto_shade_specs_v1';
+
+function loadSpecOverrides() {
+  try { return JSON.parse(localStorage.getItem(SPEC_STORAGE_KEY) || '{}'); } catch { return {}; }
+}
+function saveSpecOverrides(obj) {
+  localStorage.setItem(SPEC_STORAGE_KEY, JSON.stringify(obj));
+}
+
+// Render the extras rows in view OR edit mode
+function renderExtrasSection(editMode) {
+  const extrasRows = document.getElementById('detailExtraRows');
+  extrasRows.innerHTML = '';
+  if (!currentExtrasBase || currentExtrasBase.length === 0) return;
+
+  // Load any saved overrides for this posKey
+  const allOverrides = loadSpecOverrides();
+  const saved = (currentPosKey && allOverrides[currentPosKey]) ? allOverrides[currentPosKey] : {};
+
+  currentExtrasBase.forEach((e, idx) => {
+    const row = document.createElement('div');
+    row.className = 'detail-extra-row';
+
+    // Determine the displayed value (saved override wins over default)
+    const displayVal = saved[e.key] !== undefined ? saved[e.key] : e.val;
+
+    if (editMode && !e.catalogLink) {
+      // Editable input for non-link fields
+      row.innerHTML = `
+        <span class="detail-extra-key">${e.key}</span>
+        <input class="detail-spec-input" data-key="${e.key}" value="${displayVal.replace(/"/g, '&quot;')}">
+      `;
+    } else if (e.catalogLink) {
+      // Link field — show saved val as display text but keep link working
+      const linkVal = displayVal; // may have been overridden
+      const codes = e.catalogLink.split('+').map(s => s.trim());
+      const links = codes.map(c => {
+        const entry = lookupByFullCode(c);
+        return entry
+          ? `<a class="detail-extra-link" href="catalog.html?fab=${entry.prefix}-${entry.code}&from=booth-map" target="_blank">${linkVal} →</a>`
+          : `<span class="detail-extra-val">${linkVal}</span>`;
+      });
+      row.innerHTML = `<span class="detail-extra-key">${e.key}</span><span style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">${links.join('')}</span>`;
+    } else {
+      row.innerHTML = `<span class="detail-extra-key">${e.key}</span><span class="detail-extra-val">${displayVal}</span>`;
+    }
+
+    extrasRows.appendChild(row);
+  });
+}
+
+function toggleSpecEdit() {
+  const btn = document.getElementById('specEditBtn');
+  if (!specEditMode) {
+    // Switch to edit mode
+    specEditMode = true;
+    btn.textContent = '✓ Save';
+    btn.classList.add('save-mode');
+    renderExtrasSection(true);
+  } else {
+    // Save and switch back to view mode
+    saveSpecEdits();
+  }
+}
+
+function saveSpecEdits() {
+  const btn = document.getElementById('specEditBtn');
+  const inputs = document.querySelectorAll('#detailExtraRows .detail-spec-input');
+  if (currentPosKey && inputs.length > 0) {
+    const allOverrides = loadSpecOverrides();
+    const posData = allOverrides[currentPosKey] || {};
+    inputs.forEach(inp => { posData[inp.dataset.key] = inp.value; });
+    allOverrides[currentPosKey] = posData;
+    saveSpecOverrides(allOverrides);
+  }
+  specEditMode = false;
+  btn.textContent = '✎ Edit';
+  btn.classList.remove('save-mode');
+  renderExtrasSection(false);
+}
+
+function openDetail(data) {
+  if (!data) return;
+  const { code, name, type, color, location, extras, noMono = false, posKey = null } = data;
+
+  // Reset spec editing state
+  currentPosKey     = posKey;
+  currentExtrasBase = extras || null;
+  specEditMode      = false;
+
+  const badge = document.getElementById('detailBadge');
+  badge.textContent = type;
+  badge.style.background = color.startsWith('#') ? color + '33' : '#1D4E6B33';
+  badge.style.color = color.startsWith('#') && color.length > 4 ? color : '#1D4E6B';
+
+  document.getElementById('detailCode').textContent = code;
+  document.getElementById('detailName').textContent = name;
+
+  const locEl = document.getElementById('detailLocation');
+  locEl.innerHTML = location.map((crumb, i) =>
+    `<span class="loc-crumb">${crumb}</span>${i < location.length - 1 ? '<span class="loc-sep">›</span>' : ''}`
+  ).join('');
+
+  // noMono: for product names (not codes), remove monospace font
+  const codeEl = document.getElementById('detailCode');
+  codeEl.style.fontFamily = noMono ? 'inherit' : "'SF Mono','Fira Code',monospace";
+  codeEl.style.fontSize   = noMono ? '20px' : '22px';
+
+  // Show/hide the Edit button — only for shade/cabinet items that have a posKey
+  const specEditBtn = document.getElementById('specEditBtn');
+  specEditBtn.textContent = '✎ Edit';
+  specEditBtn.classList.remove('save-mode');
+  specEditBtn.style.display = posKey ? 'block' : 'none';
+
+  const extrasEl = document.getElementById('detailExtras');
+  if (extras && extras.length > 0) {
+    renderExtrasSection(false);
+    extrasEl.style.display = 'block';
+  } else {
+    extrasEl.style.display = 'none';
+  }
+
+  // Top-level catalog button — only for fabric swatches (has a direct code lookup)
+  const btn = document.getElementById('detailCatalogBtn');
+  const entry = lookupByFullCode(code);
+  if (entry) {
+    btn.href = `catalog.html?fab=${entry.prefix}-${entry.code}&from=booth-map`;
+    btn.style.display = 'flex';
+  } else {
+    btn.style.display = 'none';
+  }
+
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('overlay').classList.add('visible');
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('visible');
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// WALL TABS
+// ════════════════════════════════════════════════════════════════════════════
+
+const WALL_ORDER = ['components', 'zebra', 'fabric', 'shades', 'cabinet'];
+
+function switchWall(wall) {
+  document.querySelectorAll('.wall-tab').forEach((t, i) => {
+    t.classList.toggle('active', WALL_ORDER[i] === wall);
+  });
+  document.querySelectorAll('.wall-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('wall-' + wall).classList.add('active');
+  const q = document.getElementById('searchInput').value.trim();
+  if (q) runSearch(q);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// SEARCH
+// ════════════════════════════════════════════════════════════════════════════
+
+function runSearch(q) {
+  const lq = q.toLowerCase();
+  let totalMatches = 0;
+
+  // Fabric swatches (right fabric wall + zebra wall)
+  document.querySelectorAll('.swatch:not(.empty)').forEach(el => {
+    const match = el.dataset.code.toLowerCase().includes(lq) || el.dataset.name.toLowerCase().includes(lq);
+    el.classList.toggle('highlight', match);
+    el.classList.toggle('dimmed', !match);
+    if (match) totalMatches++;
+  });
+
+  // Components
+  document.querySelectorAll('.comp-strip-item').forEach(el => {
+    const match = el.dataset.code.toLowerCase().includes(lq) || el.dataset.name.toLowerCase().includes(lq);
+    el.classList.toggle('highlight', match);
+    el.classList.toggle('dimmed', !match);
+    if (match) totalMatches++;
+  });
+
+  // Shade displays + cabinet cards
+  document.querySelectorAll('.shade-display-card, .cabinet-card').forEach(el => {
+    const match = el.dataset.code.toLowerCase().includes(lq) || el.dataset.name.toLowerCase().includes(lq);
+    el.classList.toggle('highlight', match);
+    el.classList.toggle('dimmed', !match);
+    if (match) totalMatches++;
+  });
+
+  // Auto-switch to wall with matches if current wall has none
+  const currentWall = document.querySelector('.wall-view.active');
+  if (currentWall.querySelectorAll('.highlight').length === 0 && totalMatches > 0) {
+    for (const wall of WALL_ORDER) {
+      if (document.querySelectorAll(`#wall-${wall} .highlight`).length > 0) {
+        switchWall(wall);
+        break;
+      }
+    }
+  }
+
+  const countEl = document.getElementById('searchCount');
+  countEl.textContent = `${totalMatches} found`;
+  countEl.classList.toggle('visible', true);
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  document.getElementById('searchCount').classList.remove('visible');
+  document.querySelectorAll('.swatch, .comp-strip-item, .shade-display-card, .cabinet-card').forEach(el => {
+    el.classList.remove('highlight', 'dimmed');
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.trim();
+  document.getElementById('searchClear').classList.toggle('visible', q.length > 0);
+  if (q.length === 0) { clearSearch(); return; }
+  if (q.length >= 2) runSearch(q);
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// FABRIC LOOKUP TABLE (for autocomplete + catalog deep-link)
+// Maps short code → { name, product, wallCode prefix }
+// ════════════════════════════════════════════════════════════════════════════
+const FABRIC_LOOKUP = [
+  // Roller Shades
+  { code: 'FR',  name: 'Faro',           product: 'roller',    prefix: 'RL' },
+  { code: 'BN',  name: 'Brno',           product: 'roller',    prefix: 'RL' },
+  { code: 'SU',  name: 'Stuttgart',      product: 'roller',    prefix: 'RL' },
+  { code: 'HB',  name: 'Hamburg',        product: 'roller',    prefix: 'RL' },
+  { code: 'KOT', name: 'Kotor',          product: 'roller',    prefix: 'RL' },
+  { code: 'VT',  name: 'Valletta',       product: 'roller',    prefix: 'RL' },
+  { code: 'LEC', name: 'Lecce',          product: 'roller',    prefix: 'RL' },
+  { code: 'AR',  name: 'Aarhus',         product: 'roller',    prefix: 'RL' },
+  { code: 'POR', name: 'Porto',          product: 'roller',    prefix: 'RL' },
+  { code: 'CO',  name: 'Colmar',         product: 'roller',    prefix: 'RL' },
+  { code: 'MC',  name: 'Manchester',     product: 'roller',    prefix: 'RL' },
+  { code: 'MAL', name: 'Malta',          product: 'roller',    prefix: 'RL' },
+  { code: 'MM',  name: 'Miami',          product: 'roller',    prefix: 'RL' },
+  { code: 'DL',  name: 'Dublin',         product: 'roller',    prefix: 'RL' },
+  { code: 'SI',  name: 'Saint-Etienne',  product: 'roller',    prefix: 'RL' },
+  { code: 'YK',  name: 'York',           product: 'roller',    prefix: 'RL' },
+  { code: 'KT',  name: 'Yellowknife',    product: 'roller',    prefix: 'RL' },
+  // Zebra Shades
+  { code: 'LPG', name: 'Luang Prabang',  product: 'zebra',     prefix: 'ZE' },
+  { code: 'DN',  name: 'Dunkirk',        product: 'zebra',     prefix: 'ZE' },
+  { code: 'TOD', name: 'Toledo',         product: 'zebra',     prefix: 'ZE' },
+  { code: 'RM',  name: 'Rome',           product: 'zebra',     prefix: 'ZE' },
+  { code: 'AN',  name: 'Annecy',         product: 'zebra',     prefix: 'ZE' },
+  { code: 'CT',  name: 'Cape Town',      product: 'zebra',     prefix: 'ZE' },
+  { code: 'LZ',  name: 'Linz',           product: 'zebra',     prefix: 'ZE' },
+  { code: 'NC',  name: 'Newcastle',      product: 'zebra',     prefix: 'ZE' },
+  { code: 'RK',  name: 'Reykjavík',      product: 'zebra',     prefix: 'ZE' },
+  { code: 'TA',  name: 'Taranto',        product: 'zebra',     prefix: 'ZE' },
+  { code: 'LC',  name: 'Lancaster',      product: 'zebra',     prefix: 'ZE' },
+  { code: 'VO',  name: 'Verona',         product: 'zebra',     prefix: 'ZE' },
+  { code: 'NF',  name: 'Nuuk-fjord',     product: 'zebra',     prefix: 'ZE' },
+  { code: 'HA',  name: 'Hardangervidda', product: 'zebra',     prefix: 'ZE' },
+  { code: 'BB',  name: 'Bilbao',         product: 'zebra',     prefix: 'ZE' },
+  // Honeycomb Shades
+  { code: 'MB-A',  name: 'Melbourn',       product: 'honeycomb', prefix: 'HC' },
+  { code: 'TX',    name: 'Texas',          product: 'honeycomb', prefix: 'HC' },
+  { code: 'DS',    name: 'Dallas',         product: 'honeycomb', prefix: 'HC' },
+  { code: 'MN',    name: 'Michigan',       product: 'honeycomb', prefix: 'HC' },
+  { code: 'LS',    name: 'Los Angeles',    product: 'honeycomb', prefix: 'HC' },
+  { code: 'PL',    name: 'Plymouth',  product: 'honeycomb', prefix: 'HC' },
+  { code: 'PL-B',  name: 'Plymouth B',product: 'honeycomb', prefix: 'HC' },
+  { code: 'SD',    name: 'Sunderland',     product: 'honeycomb', prefix: 'HC' },
+  { code: 'SD-B',  name: 'Sunderland B',   product: 'honeycomb', prefix: 'HC' },
+  { code: 'SR',    name: 'San Francisco',  product: 'honeycomb', prefix: 'HC' },
+  { code: 'SR-B',  name: 'San Francisco B',product: 'honeycomb', prefix: 'HC' },
+  { code: 'BS',    name: 'Boston',         product: 'honeycomb', prefix: 'HC' },
+  { code: 'CG',    name: 'Chicago',        product: 'honeycomb', prefix: 'HC' },
+  { code: 'NK-B',  name: 'Nuuk',           product: 'honeycomb', prefix: 'HC' },
+  { code: 'PV-B',  name: 'Provence B',     product: 'honeycomb', prefix: 'HC' },
+  { code: 'AS-B',  name: 'Asheville B',    product: 'honeycomb', prefix: 'HC' },
+  // Drapery / Curtains
+  { code: 'WF',  name: 'Wolfsburg',       product: 'drapery',   prefix: 'CT' },
+  { code: 'SV',  name: 'Svalbard',        product: 'drapery',   prefix: 'CT' },
+  { code: 'DE',  name: 'Detroit',         product: 'drapery',   prefix: 'CT' },
+  { code: 'QA',  name: 'Qaanaaq',         product: 'drapery',   prefix: 'CT' },
+  { code: 'TOL', name: 'Toledo',          product: 'drapery',   prefix: 'CT' },
+  { code: 'FA',  name: 'Fairbanks',       product: 'drapery',   prefix: 'CT' },
+];
+
+// Full-code lookup: handles both 'RL-FR' and extended 'RL-FR-082-1B' formats
+// For extended codes, extract just prefix + fabric code (first 2 segments)
+function lookupByFullCode(fullCode) {
+  if (!fullCode || fullCode === 'White') return null;
+  const parts = fullCode.split('-');
+  const prefix = parts[0];
+  // Try exact match first (e.g. 'RL-FR')
+  const shortCode = parts.slice(1).join('-');
+  let entry = FABRIC_LOOKUP.find(f => f.prefix === prefix && f.code === shortCode);
+  if (entry) return entry;
+  // Try with just the second segment (e.g. 'RL-FR-082-1B' → code='FR')
+  if (parts.length > 2) {
+    const shortCode2 = parts[1];
+    entry = FABRIC_LOOKUP.find(f => f.prefix === prefix && f.code === shortCode2);
+    if (entry) return entry;
+    // Try multi-segment codes like 'HC-MB-A' or 'HC-PV-BV'
+    const shortCode3 = parts.slice(1, 3).join('-');
+    entry = FABRIC_LOOKUP.find(f => f.prefix === prefix && f.code === shortCode3);
+    if (entry) return entry;
+  }
+  return null;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// LAYOUT OVERRIDE — localStorage + URL param
+// ════════════════════════════════════════════════════════════════════════════
+
+// slot key format:  "ze:row-ze-1:0"  (wall:rowId:slotIndex)
+const STORAGE_KEY = 'praesto_booth_layout_v1';
+
+function loadLayout() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+function saveLayout(layout) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+}
+
+// Apply URL ?layout= param on page load (from shared QR)
+function applyURLLayout() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get('layout');
+  if (!raw) return;
+  try {
+    const decoded = JSON.parse(atob(raw));
+    saveLayout(decoded);
+    // Clean URL without reloading
+    const url = new URL(window.location);
+    url.searchParams.delete('layout');
+    window.history.replaceState({}, '', url);
+  } catch(e) {}
+}
+
+
+// Get override for a slot (returns null if no override)
+function getSlotOverride(rowId, slotIdx) {
+  const layout = loadLayout();
+  return layout[`${rowId}:${slotIdx}`] || null;
+}
+function setSlotOverride(rowId, slotIdx, fullCode, displayName) {
+  const layout = loadLayout();
+  layout[`${rowId}:${slotIdx}`] = { fullCode, displayName };
+  saveLayout(layout);
+}
+function clearSlotOverride(rowId, slotIdx) {
+  const layout = loadLayout();
+  delete layout[`${rowId}:${slotIdx}`];
+  saveLayout(layout);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// APPLY OVERRIDES TO RENDERED SWATCHES
+// ════════════════════════════════════════════════════════════════════════════
+
+function applyAllOverrides() {
+  // Apply to zebra wall
+  Object.entries(ZEBRA_SWATCH_DATA).forEach(([rowId, rowData]) => {
+    rowData.slots.forEach((slot, i) => {
+      if (!slot) return;
+      const override = getSlotOverride(rowId, i);
+      if (override) applySwatchOverride(rowId, i, override.fullCode, override.displayName);
+    });
+  });
+  // Apply to right fabric wall
+  Object.entries(SWATCH_DATA).forEach(([rowId, rowData]) => {
+    rowData.slots.forEach((slot, i) => {
+      if (!slot) return;
+      const override = getSlotOverride(rowId, i);
+      if (override) applySwatchOverride(rowId, i, override.fullCode, override.displayName);
+    });
+  });
+}
+
+// Maps full-code prefix → product/type/color for _detailData updates
+const PREFIX_META = {
+  RL: { product: 'roller',    type: 'Roller Fabric',     color: '#d6e0ea' },
+  ZE: { product: 'zebra',     type: 'Zebra Fabric',      color: '#dde0d0' },
+  HC: { product: 'honeycomb', type: 'Honeycomb Fabric',  color: '#e8d98a' },
+  CT: { product: 'drapery',   type: 'Curtain',           color: '#ede8e0' },
+  RM: { product: 'drapery',   type: 'Roman Shade Fabric',color: '#ede8e0' },
+};
+
+function applySwatchOverride(rowId, slotIdx, fullCode, displayName) {
+  const container = document.getElementById(rowId);
+  if (!container) return;
+  let count = -1;
+  for (const el of container.querySelectorAll('.swatch')) {
+    if (!el.classList.contains('empty')) count++;
+    if (count === slotIdx) {
+      // Update visible swatch
+      el.dataset.code = fullCode;
+      el.dataset.name = displayName;
+      el.querySelector('.swatch-code').textContent = fullCode;
+      el.dataset.overridden = '1';
+
+      // ← FIX: update _detailData so tapping shows the correct fabric
+      if (el._detailData) {
+        el._detailData.code = fullCode;
+        el._detailData.name = displayName;
+        const meta = PREFIX_META[fullCode.split('-')[0]];
+        if (meta) {
+          el._detailData.type  = meta.type;
+          el._detailData.color = meta.color;
+        }
+      }
+      return;
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// EDIT MODE
+// ════════════════════════════════════════════════════════════════════════════
+
+let editMode = false;
+let editingRowId = null;
+let editingSlotIdx = null;
+let editingOrigCode = null;
+
+function toggleEditMode() {
+  editMode = !editMode;
+  document.body.classList.toggle('edit-mode', editMode);
+  document.getElementById('editBtn').classList.toggle('active', editMode);
+  document.getElementById('editBtn').innerHTML = editMode
+    ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Done`
+    : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit`;
+  document.getElementById('editBanner').classList.toggle('visible', editMode);
+
+  // Re-wire swatch click handlers
+  document.querySelectorAll('.swatch:not(.empty)').forEach(el => {
+    el.onclick = editMode
+      ? () => openEditModal(el)
+      : () => openDetail(el._detailData);
+  });
+}
+
+function openEditModal(swatchEl) {
+  editingRowId   = swatchEl.dataset.rowId;
+  editingSlotIdx = parseInt(swatchEl.dataset.slot) - 1;
+  editingOrigCode = swatchEl.dataset.code;
+
+  document.getElementById('editModalTitle').textContent = 'Assign Fabric to Slot';
+  document.getElementById('editModalSlot').textContent =
+    `Currently: ${swatchEl.dataset.code} — ${swatchEl.dataset.name}`;
+
+  const input = document.getElementById('acInput');
+  input.value = '';
+  closeDropdown();
+
+  document.getElementById('editSwatchModal').classList.add('open');
+  setTimeout(() => input.focus(), 80);
+}
+
+function closeEditModal() {
+  document.getElementById('editSwatchModal').classList.remove('open');
+  closeDropdown();
+}
+
+function resetSlot() {
+  if (editingRowId === null) return;
+  clearSlotOverride(editingRowId, editingSlotIdx);
+  // Find original default data
+  const allRows = { ...ZEBRA_SWATCH_DATA, ...SWATCH_DATA };
+  const rowData = allRows[editingRowId];
+  if (rowData) {
+    const slot = rowData.slots[editingSlotIdx];
+    if (slot) applySwatchOverride(editingRowId, editingSlotIdx, slot.code, slot.name);
+  }
+  closeEditModal();
+}
+
+// ── Autocomplete ─────────────────────────────────────────────────────────
+let acFocusIdx = -1;
+
+function closeDropdown() {
+  document.getElementById('acDropdown').classList.remove('open');
+  document.getElementById('acDropdown').innerHTML = '';
+  acFocusIdx = -1;
+}
+
+function buildDropdown(matches) {
+  const dd = document.getElementById('acDropdown');
+  dd.innerHTML = '';
+  matches.forEach(f => {
+    const opt = document.createElement('div');
+    opt.className = 'ac-option';
+    opt.innerHTML = `
+      <span class="ac-opt-code">${f.prefix}-${f.code}</span>
+      <span class="ac-opt-name">${f.name}</span>
+      <span class="ac-opt-type">${f.product}</span>`;
+    // Use mousedown (not click) so it fires before the input loses focus
+    opt.addEventListener('mousedown', e => {
+      e.preventDefault();
+      selectFabric(`${f.prefix}-${f.code}`, `${f.name} (${f.prefix}-${f.code})`);
+    });
+    dd.appendChild(opt);
+  });
+  dd.classList.toggle('open', matches.length > 0);
+}
+
+document.getElementById('acInput').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (q.length < 1) { closeDropdown(); return; }
+  const matches = FABRIC_LOOKUP.filter(f =>
+    f.name.toLowerCase().includes(q) ||
+    f.code.toLowerCase().includes(q) ||
+    (f.prefix + '-' + f.code).toLowerCase().includes(q)
+  ).slice(0, 12);
+  buildDropdown(matches);
+  acFocusIdx = -1;
+});
+
+document.getElementById('acInput').addEventListener('keydown', function(e) {
+  const options = document.querySelectorAll('.ac-option');
+  if (e.key === 'ArrowDown') {
+    acFocusIdx = Math.min(acFocusIdx + 1, options.length - 1);
+    options.forEach((o, i) => o.classList.toggle('focused', i === acFocusIdx));
+    e.preventDefault();
+  } else if (e.key === 'ArrowUp') {
+    acFocusIdx = Math.max(acFocusIdx - 1, 0);
+    options.forEach((o, i) => o.classList.toggle('focused', i === acFocusIdx));
+    e.preventDefault();
+  } else if (e.key === 'Enter' && acFocusIdx >= 0) {
+    options[acFocusIdx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    e.preventDefault();
+  } else if (e.key === 'Escape') {
+    closeEditModal();
+  }
+});
+
+function selectFabric(fullCode, displayName) {
+  setSlotOverride(editingRowId, editingSlotIdx, fullCode, displayName);
+  applySwatchOverride(editingRowId, editingSlotIdx, fullCode, displayName);
+  closeEditModal();
+}
+
+
+// ════════════════════════════════════════════════════════════════════════════
+// INIT — apply saved/shared layout after all swatches are rendered
+// ════════════════════════════════════════════════════════════════════════════
+applyURLLayout();
+applyAllOverrides();
+</script>
+</body>
+</html>

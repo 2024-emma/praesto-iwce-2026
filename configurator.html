@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Praesto — Customer Builder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        #F5F4F1;
+    --card:      #FFFFFF;
+    --border:    #E5E2DC;
+    --text:      #1C1C1E;
+    --muted:     #78716C;
+    --accent:    #8B5E3C;
+    --green:     #4A7C59;
+    --radius:    12px;
+    --shadow:    0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 6px 28px rgba(0,0,0,0.14);
+    --transition: 0.2s ease;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── TOP BAR ─────────────────────────────────────────────────────── */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .topbar-brand {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .topbar-brand span {
+    font-weight: 300;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: 6px;
+  }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* ── RESOURCES DROPDOWN ───────────────────────────────────────── */
+  .resources-panel {
+    position: fixed;
+    top: 58px;
+    right: 24px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 28px rgba(0,0,0,0.13);
+    min-width: 270px;
+    z-index: 199;
+    display: none;
+    overflow: hidden;
+  }
+  .resources-panel.open { display: block; }
+  .resources-panel-header {
+    padding: 11px 16px 10px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    background: #faf9f7;
+  }
+  .resources-file {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 16px;
+    cursor: pointer; text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  .resources-file:last-child { border-bottom: none; }
+  .resources-file:active { background: #f4f1ec; }
+  .resources-file-icon { font-size: 20px; flex-shrink: 0; }
+  .resources-file-info { flex: 1; min-width: 0; }
+  .resources-file-name {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .resources-file-type {
+    font-size: 11px; color: var(--muted); margin-top: 1px;
+  }
+  .resources-empty {
+    padding: 20px 16px; font-size: 13px; color: var(--muted);
+    text-align: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    min-height: 44px; /* iOS touch target */
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity var(--transition), transform var(--transition);
+    touch-action: manipulation;
+  }
+  .btn:active { opacity: 0.8; transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-danger { background: #FEE2E2; color: #B91C1C; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-catalog {
+    background: var(--bg);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    font-size: 13px;
+    padding: 7px 14px;
+  }
+
+  /* ── MAIN LAYOUT ────────────────────────────────────────────────── */
+  .main-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    max-width: 860px;
+    margin: 0 auto;
+    min-height: calc(100vh - 58px);
+  }
+
+  /* ── CUSTOMER PANEL (below items) ───────────────────────────────── */
+  /* ── QUEUE LIST MODAL ── */
+  .queue-modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 3000;
+    align-items: flex-end; justify-content: center;
+  }
+  .queue-modal-overlay.open { display: flex; }
+  .queue-modal {
+    background: #fff; border-radius: 20px 20px 0 0;
+    width: 100%; max-width: 600px; max-height: 80vh;
+    display: flex; flex-direction: column;
+    animation: qModalIn 0.25s ease;
+  }
+  @keyframes qModalIn { from { transform: translateY(40px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  .queue-modal-handle { display:flex; justify-content:center; padding: 12px 0 4px; }
+  .queue-modal-handle-bar { width:36px; height:4px; background:#E0DAD2; border-radius:2px; }
+  .queue-modal-head {
+    padding: 4px 20px 14px; border-bottom: 1px solid #F0EDE8;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .queue-modal-title { font-size: 17px; font-weight: 800; }
+  .queue-modal-close {
+    background: #F0EDE8; border: none; border-radius: 50%;
+    width: 28px; height: 28px; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .queue-modal-list { overflow-y: auto; padding: 14px 20px 30px; }
+  .queue-modal-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 12px;
+    border: 1.5px solid #E5E2DC; margin-bottom: 10px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .queue-modal-card:hover { border-color: #1D4E6B; }
+  .queue-modal-card:active { background: #F8F6F2; }
+  .queue-modal-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #EDF3F7; color: #1D4E6B;
+    font-size: 15px; font-weight: 800; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .queue-modal-info { flex: 1; min-width: 0; }
+  .queue-modal-name    { font-size: 15px; font-weight: 700; }
+  .queue-modal-company { font-size: 13px; color: #78716C; margin-top: 1px; }
+  .queue-modal-time    { font-size: 12px; color: #A8A29E; margin-top: 4px; }
+  .queue-modal-note    { font-size: 12px; color: #92400E; margin-top: 2px; }
+  .queue-modal-arrow   { color: #A8A29E; font-size: 18px; }
+
+  /* ── QUEUE NOTIFICATION BANNER ── */
+  .queue-notify {
+    display: none;
+    background: #1D4E6B; color: #fff;
+    padding: 11px 20px;
+    align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 13px; animation: qSlideIn 0.3s ease;
+    position: sticky; top: 56px; z-index: 90;
+  }
+  .queue-notify.visible { display: flex; }
+  @keyframes qSlideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+  .queue-notify-left  { display: flex; align-items: center; gap: 10px; }
+  .queue-notify-pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+  .queue-notify-text  { font-weight: 600; }
+  .queue-notify-sub   { font-size: 11px; opacity: 0.75; margin-top: 1px; }
+  .queue-notify-btn {
+    background: #fff; color: #1D4E6B; border: none;
+    border-radius: 7px; font-size: 13px; font-weight: 700;
+    padding: 6px 14px; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .queue-notify-btn:active { opacity: 0.8; }
+  .queue-notify-dismiss {
+    background: transparent; border: none; color: rgba(255,255,255,0.6);
+    font-size: 18px; cursor: pointer; padding: 4px 8px; font-family: inherit;
+  }
+
+  /* ── ADD TO QUEUE BUTTON STATE ── */
+  .btn-queue {
+    background: #fff; border: 1.5px solid #1D4E6B; color: #1D4E6B;
+    font-size: 13px; padding: 7px 14px; border-radius: 8px;
+    font-family: inherit; font-weight: 600; cursor: pointer;
+  }
+  .btn-queue:active { opacity: 0.8; }
+  .btn-queue.added  { border-color: #2E7D4F; color: #2E7D4F; }
+
+  .customer-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .field-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px; /* 16px prevents iOS auto-zoom on focus */
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color var(--transition);
+    -webkit-appearance: none;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .client-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px 32px;
+  }
+  @media (max-width: 860px) {
+    .client-grid { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+  }
+  @media (max-width: 600px) {
+    .client-grid { grid-template-columns: 1fr; gap: 0; }
+  }
+
+  /* ── ITEMS SECTION (left) ───────────────────────────────────────── */
+  .items-section { display: flex; flex-direction: column; gap: 16px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .item-count {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    margin-left: 8px;
+  }
+
+  /* ── EMPTY STATE ────────────────────────────────────────────────── */
+  .empty-state {
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 52px 32px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-state-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .empty-state-sub { font-size: 14px; margin-bottom: 24px; }
+
+  /* ── ITEM CARD ──────────────────────────────────────────────────── */
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .item-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+  }
+  .item-card-header:active { opacity: 0.8; }
+  .item-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .item-product-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    background: #F5EDE6;
+    border-radius: 6px;
+    padding: 3px 10px;
+    margin-left: 10px;
+  }
+  .item-card-actions { display: flex; gap: 8px; }
+  .item-card-body { padding: 16px 18px; }
+  .item-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .chip.system { border-color: #A0B4C8; background: #EAF1F7; color: #2A5A7A; }
+  .chip.install { border-color: #A8C4A8; background: #EAF3EA; color: #2A5A2A; }
+  .chip.hardware { border-color: #C4B0A8; background: #F3EAE7; color: #7A4A3A; }
+  .item-fabrics { margin-bottom: 10px; }
+  .item-fabrics-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .fabric-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin: 0 4px 4px 0;
+  }
+  .fabric-tag-name { font-weight: 600; color: var(--text); }
+  .fabric-tag-code { color: var(--muted); font-family: 'SF Mono','Fira Code',monospace; font-size: 11px; }
+  .item-notes {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 4px;
+  }
+  .item-notes::before { content: '📝 '; font-style: normal; }
+
+  /* ── EDIT VIEW (full-screen overlay) ───────────────────────────── */
+  .edit-view {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .edit-view.hidden { display: none; }
+  .edit-topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .edit-title { font-size: 17px; font-weight: 700; }
+  .edit-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px;
+  }
+  .edit-footer {
+    background: #fff;
+    border-top: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .edit-footer .btn { flex: 1; justify-content: center; }
+
+  /* ── PRODUCT TYPE GRID ──────────────────────────────────────────── */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .product-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    text-align: left;
+    touch-action: manipulation;
+    min-height: 80px;
+    justify-content: center;
+  }
+  .product-btn:active { opacity: 0.8; }
+  .product-btn.selected {
+    border-color: var(--accent);
+    background: #FBF6F2;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .product-btn-label { font-size: 15px; font-weight: 700; color: var(--text); }
+  .product-btn-sub { font-size: 12px; color: var(--muted); }
+
+  /* ── FORM SECTIONS ──────────────────────────────────────────────── */
+  .form-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .form-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ── CHECKBOX OPTIONS ───────────────────────────────────────────── */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    transition: border-color var(--transition);
+    touch-action: manipulation;
+    min-height: 48px;
+  }
+  .option-btn:active { opacity: 0.8; }
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: #FBF6F2;
+    color: var(--accent);
+  }
+  .option-btn.selected .opt-check { background: var(--accent); border-color: var(--accent); }
+  .opt-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 2px solid var(--border);
+    background: #fff;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #fff;
+  }
+  /* Motor sub-options */
+  .motor-sub {
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .motor-sub-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* ── FABRICS IN EDIT VIEW ───────────────────────────────────────── */
+  .fabric-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .fabric-edit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .fabric-edit-info { flex: 1; }
+  .fabric-edit-name { font-size: 14px; font-weight: 700; }
+  .fabric-edit-code { font-size: 12px; color: var(--muted); font-family: 'SF Mono','Fira Code',monospace; }
+  .fabric-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #B91C1C;
+    font-size: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    line-height: 1;
+  }
+  .fabric-remove:active { background: #FEE2E2; }
+  .add-fabric-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    width: 100%;
+    transition: border-color var(--transition), background var(--transition);
+    touch-action: manipulation;
+  }
+  .add-fabric-btn:hover, .add-fabric-btn:active { border-color: var(--accent); background: #FBF6F2; }
+
+  /* ── NOTES ──────────────────────────────────────────────────────── */
+  .notes-input {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px; /* 16px prevents iOS auto-zoom on focus */
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    outline: none;
+    transition: border-color var(--transition);
+    -webkit-appearance: none;
+  }
+  .notes-input:focus { border-color: var(--accent); }
+
+  /* ── SECTION LABEL ──────────────────────────────────────────────── */
+  .edit-section-label {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    margin-top: 4px;
+    color: var(--text);
+  }
+
+  /* ── SPECIAL PRODUCTS ──────────────────────────────────────────── */
+  .special-toggle-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 8px; border: 2px solid var(--border);
+    background: #fff; cursor: pointer; font-size: 15px; font-weight: 600;
+    color: var(--text); width: 100%; text-align: left; min-height: 44px;
+    transition: border-color .15s, background .15s;
+    touch-action: manipulation;
+  }
+  .special-toggle-btn.active {
+    border-color: var(--gold); background: #fffbf0;
+  }
+  .special-toggle-btn .stb-check {
+    width: 20px; height: 20px; border-radius: 4px; border: 2px solid #ccc;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; background: #fff;
+  }
+  .special-toggle-btn.active .stb-check {
+    border-color: var(--gold); background: var(--gold); color: #fff;
+  }
+  .special-toggle-btn .stb-badge {
+    font-size: 11px; font-weight: 700; background: #1a1a2e; color: #c9aa71;
+    padding: 2px 7px; border-radius: 20px; letter-spacing: .5px;
+  }
+  .honeysilk-sub {
+    margin-top: 10px; padding: 14px; background: #f9f7f2;
+    border-radius: 8px; border: 1px solid #e8dfc8;
+  }
+  .honeysilk-sub-label { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 8px; letter-spacing: .5px; }
+  .specials-grid { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── FABRIC UPGRADE OPTIONS ─────────────────────────────────────── */
+  .upgrade-collapsible { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .upgrade-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; cursor: pointer; background: #f8f6f1;
+    font-weight: 600; font-size: 14px; min-height: 44px;
+    touch-action: manipulation; user-select: none;
+  }
+  .upgrade-header:active { background: #ede8e0; }
+  .upgrade-arrow { transition: transform .2s; }
+  .upgrade-arrow.open { transform: rotate(180deg); }
+  .upgrade-body { padding: 14px 16px; display: none; }
+  .upgrade-body.open { display: block; }
+  .upgrade-group { margin-bottom: 14px; }
+  .upgrade-group:last-child { margin-bottom: 0; }
+  .upgrade-pdf-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; margin-top: 14px; padding: 10px 14px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: #1D4E6B;
+    text-align: left; transition: background 0.15s;
+  }
+  .upgrade-pdf-btn:active { background: #edf3f7; }
+  .upgrade-group-label { font-size: 11px; font-weight: 700; color: #888; letter-spacing: .6px; margin-bottom: 6px; }
+  .upgrade-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .upgrade-chip {
+    padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: #fff; font-size: 13px; cursor: pointer; min-height: 34px;
+    display: flex; align-items: center; gap: 5px; touch-action: manipulation;
+  }
+  .upgrade-chip.selected { border-color: var(--gold); background: #fffbf0; font-weight: 600; }
+  .upgrade-chip .uc-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #ccc; }
+  .upgrade-chip.selected .uc-dot { background: var(--gold); border-color: var(--gold); }
+  .chip.upgrade { background: #e8f4e8; color: #2e6b2e; }
+
+  /* ── PRINT STYLES ───────────────────────────────────────────────── */
+  @media print {
+    @page { size: A4; margin: 18mm 20mm; }
+
+    /* hide all screen chrome */
+    .topbar, .edit-view, .item-card-actions, .add-item-wrap,
+    .section-header, .no-print { display: none !important; }
+
+    body { background: #fff; font-size: 11pt; color: #111; }
+
+    /* layout */
+    .main-layout { display: block; padding: 0; margin: 0; }
+    .items-section { gap: 0; margin-top: 0; }
+
+    /* print header */
+    .print-header { display: flex !important; }
+
+    /* item cards */
+    .item-card {
+      box-shadow: none !important;
+      border: 1px solid #ccc !important;
+      border-radius: 4px !important;
+      page-break-inside: avoid;
+      margin-bottom: 10px !important;
+    }
+    .item-card-header { padding: 8px 12px !important; }
+    .item-card-body   { padding: 8px 12px 10px !important; }
+
+    /* print-friendly chips — no color fills */
+    .chip {
+      background: transparent !important;
+      border: 1px solid #aaa !important;
+      color: #333 !important;
+      font-size: 9pt !important;
+    }
+
+    /* fabric tags */
+    .fabric-tag { border-color: #aaa !important; background: transparent !important; }
+    .fabric-tag-name { color: #111 !important; }
+    .fabric-tag-code { color: #555 !important; }
+
+    /* items section heading only in print */
+    .print-items-title { display: block !important; }
+  }
+
+  /* ── PRINT HEADER ────────────────────────────────────────────── */
+  .print-header {
+    display: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #111;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .print-header-left { flex: 1; }
+  .print-header-brand {
+    font-size: 22px; font-weight: 900; letter-spacing: 4px;
+    text-transform: uppercase; line-height: 1;
+  }
+  .print-header-brand span { font-weight: 400; font-size: 13px; letter-spacing: 2px; display: block; margin-top: 2px; }
+  .print-header-sub { font-size: 11px; color: #666; margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .print-header-date { font-size: 12px; color: #555; text-align: right; padding-top: 2px; }
+
+  /* ── PRINT CLIENT INFO ───────────────────────────────────────── */
+  .print-customer {
+    width: 100%;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #ddd;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 24px;
+    font-size: 11px;
+    line-height: 1.8;
+    color: #111;
+  }
+  .print-customer b { font-weight: 600; }
+  .print-section-label {
+    grid-column: 1 / -1;
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #888;
+    margin-top: 10px; padding-top: 6px; border-top: 1px solid #eee;
+  }
+  .print-section-label:first-child { margin-top: 0; border-top: none; }
+
+  /* ── PRINT ITEMS TITLE ───────────────────────────────────────── */
+  .print-items-title {
+    display: none;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #888;
+    padding: 14px 0 10px;
+    border-top: 1px solid #ddd;
+    margin-bottom: 2px;
+  }
+  /* panel section headings */
+  .panel-section {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--accent);
+    margin: 18px 0 10px; padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+  /* checkbox groups */
+  .check-group { display: flex; flex-direction: column; gap: 4px; }
+  .check-item {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 14px; color: var(--text); cursor: pointer;
+    min-height: 44px; padding: 0 4px;
+    touch-action: manipulation;
+  }
+  .check-item input[type="checkbox"] {
+    width: 20px; height: 20px; accent-color: var(--accent);
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  /* ── RESPONSIVE / IPAD ──────────────────────────────────────────── */
+  @media (max-width: 540px) {
+    .main-layout { padding: 16px; gap: 16px; }
+    .section-header { flex-wrap: wrap; gap: 8px; }
+    .topbar { padding: 0 16px; }
+    .edit-body { padding: 16px; }
+    .edit-footer { padding: 12px 16px; }
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .customer-panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <a class="topbar-logo" href="catalog.html">
+    <div class="topbar-brand">PRAESTO <span>Window Furnishings</span></div>
+  </a>
+  <div class="topbar-actions">
+    <a href="catalog.html" class="btn btn-ghost btn-sm no-print" onclick="return openCatalog()">Fabric Catalog</a>
+    <a href="components.html" class="btn btn-ghost btn-sm no-print">Components</a>
+    <a href="motorization.html" class="btn btn-ghost btn-sm no-print">Motorization</a>
+    <a href="modular-cordless.html" class="btn btn-ghost btn-sm no-print">Modular Cordless</a>
+    <a href="booth-map.html" class="btn btn-ghost btn-sm no-print">🗺️ Booth Map</a>
+    <button id="resourcesBtn" class="btn btn-ghost btn-sm no-print" onclick="toggleResources(event)">📂 Resources</button>
+    <button class="btn btn-ghost btn-sm no-print" onclick="csHandoff()">↗ Handoff</button>
+    <button class="btn btn-primary btn-sm no-print" onclick="printSummary()">⬇ Download</button>
+  </div>
+</div>
+
+<!-- RESOURCES PANEL -->
+<div class="resources-panel no-print" id="resourcesPanel"></div>
+
+<!-- QUEUE LIST MODAL -->
+<div class="queue-modal-overlay no-print" id="queueModalOverlay" onclick="if(event.target===this)closeQueueModal()">
+  <div class="queue-modal">
+    <div class="queue-modal-handle"><div class="queue-modal-handle-bar"></div></div>
+    <div class="queue-modal-head">
+      <div class="queue-modal-title">Clients Waiting</div>
+      <button class="queue-modal-close" onclick="closeQueueModal()">✕</button>
+    </div>
+    <div class="queue-modal-list" id="queueModalList"></div>
+  </div>
+</div>
+
+<!-- QUEUE NOTIFICATION BANNER (shown when a client is waiting in queue) -->
+<div class="queue-notify no-print" id="queueNotify">
+  <div class="queue-notify-left">
+    <div class="queue-notify-pulse"></div>
+    <div>
+      <div class="queue-notify-text" id="queueNotifyText">Client waiting in queue</div>
+      <div class="queue-notify-sub" id="queueNotifySub">Tap to load their information</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="queue-notify-btn" id="queueNotifyBtn" onclick="loadNextFromQueue()">Load Client →</button>
+    <button class="queue-notify-dismiss" onclick="dismissQueueNotify()">✕</button>
+  </div>
+</div>
+
+<!-- PRINT HEADER (only visible when printing) -->
+<div class="print-header" id="printHeader">
+  <div class="print-header-left">
+    <div class="print-header-brand">PRAESTO <span>Window Furnishings</span></div>
+    <div class="print-header-sub">Customer Product Selection</div>
+  </div>
+  <div class="print-header-date" id="printDate"></div>
+  <div class="print-customer" id="printCustomer"></div>
+</div>
+
+<!-- ITEMS SECTION DIVIDER (print only) -->
+<div class="print-items-title">Selected Products</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout" id="mainLayout">
+
+  <!-- Items (top) -->
+  <div class="items-section">
+    <div class="section-header">
+      <div style="display:flex;align-items:center">
+        <span class="section-title">Items</span>
+        <span class="item-count" id="itemCount">0</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm no-print" onclick="clearItems()" style="color:#B91C1C;border-color:#FECACA">Clear All Items</button>
+        <button class="btn btn-primary no-print" onclick="openNewItem()">+ Add Item</button>
+      </div>
+    </div>
+
+    <div id="itemsList"></div>
+
+    <div class="add-item-wrap no-print" id="addItemWrap" style="display:none">
+      <button class="add-fabric-btn" style="border-style:dashed" onclick="openNewItem()">
+        + Add another item
+      </button>
+    </div>
+  </div>
+
+  <!-- Client Information (below items) -->
+  <div class="customer-panel no-print" id="customerPanel">
+    <div class="panel-title">Client Information</div>
+
+    <div class="client-grid">
+      <!-- Company -->
+      <div class="client-col">
+        <div class="panel-section" style="margin-top:0">Company</div>
+        <div class="field-group">
+          <label class="field-label">Company Name</label>
+          <input class="field-input" id="custCompany" type="text" placeholder="Company name" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Website</label>
+          <input class="field-input" id="custWebsite" type="text" placeholder="www.example.com" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Address</label>
+          <input class="field-input" id="custAddress" type="text" placeholder="Street address" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">City / State / ZIP</label>
+          <input class="field-input" id="custCityStateZip" type="text" placeholder="City, State ZIP" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="client-col">
+        <div class="panel-section" style="margin-top:0">Contact</div>
+        <div class="field-group">
+          <label class="field-label">Contact Name</label>
+          <input class="field-input" id="custName" type="text" placeholder="Full name" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Title / Position</label>
+          <input class="field-input" id="custTitle" type="text" placeholder="Title or position" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Phone</label>
+          <input class="field-input" id="custPhone" type="tel" placeholder="Phone number" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">WhatsApp <span style="font-weight:400;text-transform:none;font-size:11px">(optional)</span></label>
+          <input class="field-input" id="custWhatsapp" type="tel" placeholder="WhatsApp number" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Email</label>
+          <input class="field-input" id="custEmail" type="email" placeholder="Email address" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+      </div>
+
+      <!-- Business Type + Product Interest -->
+      <div class="client-col">
+        <div class="panel-section" style="margin-top:0">Type of Business</div>
+        <div class="check-group" id="bizTypeGroup">
+          <label class="check-item"><input type="checkbox" value="Manufacturer" onchange="toggleBizOther();saveClientInfo()"> Manufacturer</label>
+          <label class="check-item"><input type="checkbox" value="Fabricator"   onchange="toggleBizOther();saveClientInfo()"> Fabricator</label>
+          <label class="check-item"><input type="checkbox" value="Wholesaler"   onchange="toggleBizOther();saveClientInfo()"> Wholesaler</label>
+          <label class="check-item"><input type="checkbox" value="Retailer"     onchange="toggleBizOther();saveClientInfo()"> Retailer</label>
+          <label class="check-item"><input type="checkbox" value="Installer"    onchange="toggleBizOther();saveClientInfo()"> Installer</label>
+          <label class="check-item"><input type="checkbox" value="Other"        onchange="toggleBizOther();saveClientInfo()"> Other</label>
+        </div>
+        <div class="field-group" id="bizOtherWrap" style="display:none; margin-top:8px">
+          <input class="field-input" id="custBizOther" type="text" placeholder="Please specify…" autocomplete="off" oninput="saveClientInfo()">
+        </div>
+
+        <div class="panel-section">Product Interest</div>
+        <div class="check-group" id="prodInterestGroup">
+          <label class="check-item"><input type="checkbox" value="Components" onchange="saveClientInfo()"> Components</label>
+          <label class="check-item"><input type="checkbox" value="Fabric" onchange="saveClientInfo()"> Fabric</label>
+          <label class="check-item"><input type="checkbox" value="Full Products" onchange="saveClientInfo()"> Full Products</label>
+        </div>
+        <div class="field-group" style="margin-top:10px">
+          <label class="field-label">Specific Products / Notes</label>
+          <textarea class="field-input" id="custProdNotes" rows="2" placeholder="Specific products or notes…" style="resize:vertical;min-height:52px" oninput="saveClientInfo()"></textarea>
+        </div>
+
+        <div class="panel-section">Additional Notes</div>
+        <div class="field-group">
+          <textarea class="field-input" id="custNotes" rows="2" placeholder="Any additional notes…" style="resize:vertical;min-height:52px" oninput="saveClientInfo()"></textarea>
+        </div>
+      </div>
+    </div><!-- /client-grid -->
+
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-primary" onclick="printSummary()">⬇ Download Summary</button>
+      <button class="btn-queue no-print" id="addToQueueBtn" onclick="addToQueue()">👥 Add to Queue</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearClientInfo()" style="color:#B91C1C;border-color:#FECACA">Clear All</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDIT VIEW (full-screen overlay) -->
+<div class="edit-view hidden" id="editView">
+  <div class="edit-topbar">
+    <button class="btn btn-ghost btn-sm" onclick="closeEdit()">← Back</button>
+    <div class="edit-title" id="editTitle">New Item</div>
+    <div style="width:80px"></div>
+  </div>
+  <div class="edit-body" id="editBody">
+    <!-- rendered by JS -->
+  </div>
+  <div class="edit-footer">
+    <button class="btn btn-secondary" onclick="closeEdit()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+  </div>
+</div>
+
+<script src="client-session.js?v=5"></script>
+<script>
+// ── RESOURCES ─────────────────────────────────────────────────────────────────
+// To add a file: { label: 'Display Name', url: 'Firebase Storage URL', type: 'PDF / PPTX / etc.' }
+const RESOURCES = [
+  {
+    label: 'Fabric Upgrade Options',
+    url:   'https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2FFabric%20upgrade%20options.pdf?alt=media',
+    type:  'PDF',
+    icon:  '✨'
+  },
+  // Add more files below:
+  { label: 'Praesto Catalog', url: 'https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2FPraesto%20Catalog.pdf?alt=media', type: 'PDF', icon: '📚' },
+  { label: 'Partnership Program Overview', url: 'https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2FPartnership_Program_Overview.pdf?alt=media', type: 'PDF', icon: '🤝' },
+  { label: 'Solar Fabrics', url: 'https://drive.google.com/file/d/1lJBhnr2xpuykr1o1M50dJ5vDJweASqab/view?usp=share_link', type: 'PDF', icon: '🧶' },
+];
+
+function renderResourcesPanel() {
+  const panel = document.getElementById('resourcesPanel');
+  if (!panel) return;
+  const items = RESOURCES.length
+    ? RESOURCES.map(r => `
+        <a class="resources-file" href="${r.url}" target="_blank" onclick="closeResources()">
+          <div class="resources-file-icon">${r.icon || '📄'}</div>
+          <div class="resources-file-info">
+            <div class="resources-file-name">${r.label}</div>
+            <div class="resources-file-type">${r.type || 'File'}</div>
+          </div>
+        </a>`).join('')
+    : '<div class="resources-empty">No files added yet.</div>';
+  panel.innerHTML = `<div class="resources-panel-header">Resources</div>${items}`;
+}
+
+function toggleResources(e) {
+  e.stopPropagation();
+  const panel = document.getElementById('resourcesPanel');
+  const isOpen = panel.classList.contains('open');
+  if (!isOpen) renderResourcesPanel();
+  panel.classList.toggle('open', !isOpen);
+}
+
+function closeResources() {
+  document.getElementById('resourcesPanel')?.classList.remove('open');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#resourcesBtn') && !e.target.closest('#resourcesPanel')) {
+    closeResources();
+  }
+});
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  { id: 'roller',    label: 'Roller Shades',    sub: 'Blackout · Light Filtering · Sheer',
+    hasHardware: true, hasSystem: true, hasInstall: true, hasFabric: true, motorType: 'multi' },
+  { id: 'zebra',     label: 'Zebra Shades',     sub: 'Blackout · Light Filtering',
+    hasHardware: true, hasSystem: true, hasInstall: true, hasFabric: true, motorType: 'multi' },
+  { id: 'honeycomb', label: 'Honeycomb Shades', sub: 'Blackout · Light Filtering',
+    hasHardware: true, hasSystem: true, hasInstall: true, hasFabric: true, motorType: 'single' },
+  { id: 'roman',     label: 'Roman Shades',     sub: 'Blackout · Light Filtering',
+    hasHardware: true, hasSystem: true, hasInstall: true, hasFabric: true, motorType: 'single' },
+  { id: 'drapery',   label: 'Drapery',          sub: 'Fabric only',
+    hasHardware: false, hasSystem: false, hasInstall: false, hasFabric: true, motorType: null },
+  { id: 'faux-wood', label: 'Faux Wood Blinds', sub: 'Full product',
+    hasHardware: true, hasSystem: false, hasInstall: false, hasFabric: false, motorType: null },
+  { id: 'vertical',  label: 'Vertical Blinds',  sub: 'Full product',
+    hasHardware: true, hasSystem: false, hasInstall: false, hasFabric: false, motorType: null },
+  { id: 'vinyl',     label: 'Vinyl Blinds',     sub: 'Full product',
+    hasHardware: true, hasSystem: false, hasInstall: false, hasFabric: false, motorType: null },
+];
+
+const BLANK_ITEM = () => ({
+  product:            null,
+  honeysilkProducts:  [],   // for when product==='honeysilk': array of 'roller'|'honeycomb'|'roman'|'drapery'
+  // Modular Cordless config (for standalone modular-cordless product)
+  cordlessConfig: {
+    roller: { enabled: false, models: [] },  // models: [] = TBD, or subset of ['RL-a','RL-b','RL-c','RL-d']
+    zebra:  { enabled: false, models: [] },  // models: [] = TBD, or subset of ['ZE-a','ZE-b','ZE-c','ZE-d']
+  },
+  fullProduct:       false,
+  hardware:          false,
+  system:            [],    // 'corded'|'cordless'|'motorized'
+  motorType:         [],    // 'battery'|'charger'
+  install:           [],    // 'bracket'|'no-drill'
+  fabrics:           [],    // { name, code, colorNum }
+  notes:             '',
+  // Checkbox add-ons for regular products
+  specials: { honeysilk: false },
+  upgrades:          [],    // fabric upgrade option IDs
+});
+
+// ── FABRIC UPGRADE OPTIONS DATA ───────────────────────────────────────────────
+// Upgrade option fields:
+//   only:   array of product IDs — show only for these products
+//   except: array of product IDs — show for all EXCEPT these products
+//   (neither) — show for all upgrade-eligible products
+const UPGRADE_GROUPS = [
+  { id: 'finish', label: 'Fabric Finish', opts: [
+    { id: 'flame-retardant', label: 'Flame Retardant' },
+    { id: 'waterproof',      label: 'Waterproof' },
+    { id: 'oil-repellent',   label: 'Oil Repellent' },
+    { id: 'stain-resistant', label: 'Stain Resistant' },
+    { id: 'anti-mildew',     label: 'Anti-Mildew / Antimicrobial' },
+    { id: 'uv-protection',   label: 'UV Protection (UVA/UPF)' },
+    { id: 'sound-absorbing', label: 'Sound Absorbing / Noise Reducing' },
+  ]},
+  { id: 'structure', label: 'Fabric Structure', opts: [
+    { id: 'sheer-ratio',   label: 'Sheer to Fabric Ratio', only: ['zebra'] },
+    { id: 'custom-shapes', label: 'Special Shapes / Custom Widths' },
+  ]},
+  { id: 'property', label: 'Fabric Property', opts: [
+    { id: 'custom-weight', label: 'Custom Weight',         only: ['roller','roman','drapery'] },
+    { id: 'light-privacy', label: 'Light & Privacy Control' },
+    { id: 'cell-size',     label: 'Cell Size / Double Cell', only: ['honeycomb'] },
+  ]},
+  { id: 'custom', label: 'Custom Design', opts: [
+    { id: 'color',   label: 'Color' },
+    { id: 'pattern', label: 'Pattern' },
+  ]},
+  { id: 'coating', label: 'Coating & Lamination', opts: [
+    { id: 'double-pvc', label: 'Double Sided PVC',                except: ['honeycomb'] },
+    { id: 'pvc-foam',   label: 'PVC with Foam Coating / Flocking', except: ['honeycomb'] },
+    { id: 'lamination', label: '2–3 Layer Lamination',             except: ['honeycomb'] },
+    { id: 'coat-other', label: 'Other',                            except: ['honeycomb'] },
+  ]},
+  { id: 'eco', label: 'Eco-Friendly Materials', opts: [
+    { id: 'recycle-pur', label: 'Recycle / PUR Adhesives', only: ['roller','roman','drapery'] },
+  ]},
+];
+
+let items        = [];
+let editingIndex = null;   // null = new item
+let draft        = null;   // working copy during edit
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function productById(id) { return PRODUCTS.find(p => p.id === id); }
+
+function productLabel(id) { return id ? productById(id)?.label ?? id : '—'; }
+
+function toggle(arr, val) {
+  return arr.includes(val) ? arr.filter(x => x !== val) : [...arr, val];
+}
+
+// ── LIST RENDER ───────────────────────────────────────────────────────────────
+function renderList() {
+  const list = document.getElementById('itemsList');
+  const count = document.getElementById('itemCount');
+  const wrap  = document.getElementById('addItemWrap');
+
+  saveItems();
+  count.textContent = items.length;
+  wrap.style.display = items.length > 0 ? 'block' : 'none';
+
+
+  if (items.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-title">No items yet</div>
+        <div class="empty-state-sub">Tap "Add Item" to start building the customer's selection</div>
+        <button class="btn btn-primary" onclick="openNewItem()">+ Add Item</button>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = items.map((item, i) => itemCardHtml(item, i)).join('');
+}
+
+function itemCardHtml(item, i) {
+  const SPECIAL_IDS = ['honeysilk'];
+  const isSpecialProd = SPECIAL_IDS.includes(item.product);
+  const prod = (!isSpecialProd && item.product) ? productById(item.product) : null;
+
+  // Chips
+  const chips = [];
+  if (item.fullProduct) chips.push(`<span class="chip system">Full Product</span>`);
+  if (item.hardware)    chips.push(`<span class="chip hardware">Hardware</span>`);
+  item.system.forEach(s => {
+    const labels = { corded: 'Corded', cordless: 'Cordless', motorized: 'Motorized' };
+    chips.push(`<span class="chip system">${labels[s] || s}</span>`);
+  });
+  if (item.system.includes('motorized') && prod?.motorType === 'multi') {
+    item.motorType.forEach(m => {
+      const labels = { battery: 'Battery', charger: 'Hardwired' };
+      chips.push(`<span class="chip system" style="opacity:.8">${labels[m] || m}</span>`);
+    });
+  }
+  if (item.system.includes('motorized') && prod?.motorType === 'single') {
+    chips.push(`<span class="chip system" style="opacity:.8">Single Motor</span>`);
+  }
+  item.install.forEach(s => {
+    const labels = { bracket: 'Bracket', 'no-drill': 'No-Drill' };
+    chips.push(`<span class="chip install">${labels[s] || s}</span>`);
+  });
+
+  const chipsHtml = chips.length
+    ? `<div class="item-chips">${chips.join('')}</div>` : '';
+
+  // Fabrics
+  let fabricsHtml = '';
+  if (item.fabrics.length > 0) {
+    const tags = item.fabrics.map(f =>
+      `<span class="fabric-tag">
+        <span class="fabric-tag-name">${f.name}</span>
+        <span class="fabric-tag-code">${f.colorNum}</span>
+      </span>`
+    ).join('');
+    fabricsHtml = `
+      <div class="item-fabrics">
+        <div class="item-fabrics-label">Fabrics</div>
+        ${tags}
+      </div>`;
+  }
+
+  const notesHtml = item.notes
+    ? `<div class="item-notes">${item.notes}</div>` : '';
+
+  // Specials (simple boolean checkboxes on regular products)
+  let specialsHtml = '';
+  if (item.specials && !isSpecialProd) {
+    const sp = item.specials;
+    const spChips = [];
+    if (sp.honeysilk === true) spChips.push(`<span class="chip" style="background:#1a1a2e;color:#c9aa71;font-weight:700">★ Honeysilk</span>`);
+    if (spChips.length) specialsHtml = `<div class="item-chips" style="margin-top:6px">${spChips.join('')}</div>`;
+  }
+
+  // Upgrades
+  let upgradesHtml = '';
+  if (item.upgrades?.length) {
+    const allOpts = UPGRADE_GROUPS.flatMap(g => g.opts);
+    const uChips = item.upgrades.map(uid => {
+      const opt = allOpts.find(o => o.id === uid);
+      return `<span class="chip upgrade">${opt ? opt.label : uid}</span>`;
+    }).join('');
+    upgradesHtml = `<div class="item-chips" style="margin-top:6px">${uChips}</div>`;
+  }
+
+  const hasBody = chips.length || item.fabrics.length || item.notes || specialsHtml || upgradesHtml;
+
+  // Build product badge
+  let prodBadge;
+  if (item.product === 'honeysilk') {
+    const compatLabels = { roller:'Roller', honeycomb:'Honeycomb', roman:'Roman', drapery:'Drapery' };
+    const prods = Array.isArray(item.honeysilkProducts) ? item.honeysilkProducts : (item.honeysilkProduct ? [item.honeysilkProduct] : []);
+    const sub = prods.length ? ` · ${prods.map(p => compatLabels[p] || p).join(', ')}` : '';
+    prodBadge = `<span class="item-product-badge" style="background:#1a1a2e;color:#c9aa71">★ Honeysilk${sub}</span>`;
+  } else if (prod) {
+    prodBadge = `<span class="item-product-badge">${prod.label}</span>`;
+  } else {
+    prodBadge = `<span class="item-product-badge" style="background:#F5F5F5;color:#999">Tap to configure</span>`;
+  }
+
+  return `
+    <div class="item-card">
+      <div class="item-card-header" onclick="openEditItem(${i})">
+        <div>
+          <span class="item-number">Item ${i + 1}</span>
+          ${prodBadge}
+        </div>
+        <div class="item-card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditItem(${i})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeItem(${i})">Remove</button>
+        </div>
+      </div>
+      ${hasBody ? `<div class="item-card-body">${chipsHtml}${fabricsHtml}${specialsHtml}${upgradesHtml}${notesHtml}</div>` : ''}
+    </div>`;
+}
+
+// ── EDIT VIEW ─────────────────────────────────────────────────────────────────
+function openNewItem() {
+  editingIndex = null;
+  draft = BLANK_ITEM();
+  openEdit();
+}
+
+function openEditItem(i) {
+  editingIndex = i;
+  draft = JSON.parse(JSON.stringify(items[i]));
+  openEdit();
+}
+
+function openEdit() {
+  // Ensure legacy items loaded from storage have the new fields
+  if (!draft.specials) draft.specials = { honeysilk: false };
+  // Clean up removed specials from older saved data
+  delete draft.specials.modularCordless;
+  delete draft.specials.noDrill;
+  // Migrate old single honeysilkProduct → honeysilkProducts array
+  if (!Array.isArray(draft.honeysilkProducts)) {
+    draft.honeysilkProducts = draft.honeysilkProduct ? [draft.honeysilkProduct] : [];
+  }
+  // Ensure cordlessConfig exists
+  if (!draft.cordlessConfig) draft.cordlessConfig = { roller:{enabled:false,models:[]}, zebra:{enabled:false,models:[]} };
+  // Migrate old honeysilk object format to simple boolean
+  if (draft.specials.honeysilk && typeof draft.specials.honeysilk === 'object') {
+    draft.specials.honeysilk = draft.specials.honeysilk.enabled === true;
+  }
+  if (!draft.upgrades) draft.upgrades = [];
+  document.getElementById('editTitle').textContent =
+    editingIndex === null ? 'New Item' : `Edit Item ${editingIndex + 1}`;
+  document.getElementById('editView').classList.remove('hidden');
+  renderEditBody();
+  document.getElementById('editBody').scrollTop = 0;
+}
+
+function closeEdit() {
+  document.getElementById('editView').classList.add('hidden');
+  draft = null;
+}
+
+function saveItem() {
+  if (!draft.product) {
+    alert('Please select a product type first.');
+    return;
+  }
+  if (editingIndex === null) {
+    items.push(JSON.parse(JSON.stringify(draft)));
+  } else {
+    items[editingIndex] = JSON.parse(JSON.stringify(draft));
+  }
+  closeEdit();
+  renderList();
+}
+
+function removeItem(i) {
+  if (!confirm(`Remove Item ${i + 1}?`)) return;
+  items.splice(i, 1);
+  renderList();
+}
+
+function clearItems() {
+  if (!confirm('Remove all items?')) return;
+  items = [];
+  renderList();
+}
+
+function _resetClientFields() {
+  ['custCompany','custWebsite','custAddress','custCityStateZip',
+   'custName','custTitle','custPhone','custWhatsapp','custEmail',
+   'custBizOther','custProdNotes','custNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.querySelectorAll('#bizTypeGroup input, #prodInterestGroup input')
+    .forEach(cb => cb.checked = false);
+  document.getElementById('bizOtherWrap').style.display = 'none';
+  sessionStorage.removeItem(CLIENT_KEY);
+}
+
+function clearClientInfo() {
+  if (!confirm('Clear all client information?')) return;
+  _resetClientFields();
+}
+
+function clearAll() {
+  if (!confirm('Clear all items and client info?')) return;
+  items = [];
+  _resetClientFields();
+  renderList();
+}
+
+function toggleBizOther() {
+  const otherChecked = [...document.querySelectorAll('#bizTypeGroup input')]
+    .some(cb => cb.value === 'Other' && cb.checked);
+  document.getElementById('bizOtherWrap').style.display = otherChecked ? 'block' : 'none';
+}
+
+// ── EDIT BODY RENDER ──────────────────────────────────────────────────────────
+// Products where each special add-on applies
+const HONEYSILK_PRODUCTS = new Set(['roller','honeycomb','roman','drapery']);
+const UPGRADE_PRODUCTS   = new Set(['roller','zebra','honeycomb','roman','drapery']);
+
+// Shared helper: fabric upgrade options panel HTML — filters by current product
+function _upgradeHtml() {
+  const pid = draft.product;
+  const upgradeOpen = draft.upgrades.length > 0;
+
+  // Filter each group's options by the current product
+  const visibleGroups = UPGRADE_GROUPS.map(g => {
+    const visibleOpts = g.opts.filter(o => {
+      if (o.only)   return o.only.includes(pid);
+      if (o.except) return !o.except.includes(pid);
+      return true;
+    });
+    return { ...g, opts: visibleOpts };
+  }).filter(g => g.opts.length > 0); // skip groups with no visible options
+
+  if (visibleGroups.length === 0) return '';
+
+  const upgradeGroupsHtml = visibleGroups.map(g => {
+    const optsHtml = g.opts.map(o => `
+      <button class="upgrade-chip ${draft.upgrades.includes(o.id) ? 'selected' : ''}"
+              onclick="toggleUpgrade('${o.id}')">
+        <span class="uc-dot"></span>${o.label}
+      </button>`).join('');
+    return `<div class="upgrade-group">
+      <div class="upgrade-group-label">${g.label}</div>
+      <div class="upgrade-opts">${optsHtml}</div>
+    </div>`;
+  }).join('');
+
+  const upgSummary = draft.upgrades.length
+    ? `<span style="font-size:12px;color:#c9aa71;font-weight:400"> · ${draft.upgrades.length} selected</span>` : '';
+  return `
+    <div class="form-section">
+      <div class="upgrade-collapsible">
+        <div class="upgrade-header" onclick="toggleUpgradePanel(this)">
+          <span>Fabric Upgrade Options${upgSummary}</span>
+          <span class="upgrade-arrow ${upgradeOpen ? 'open' : ''}">▾</span>
+        </div>
+        <div class="upgrade-body ${upgradeOpen ? 'open' : ''}">
+          ${upgradeGroupsHtml}
+          <button class="upgrade-pdf-btn" onclick="window.open('https://firebasestorage.googleapis.com/v0/b/iwce-e3cf1.firebasestorage.app/o/documents%2FFabric%20upgrade%20options.pdf?alt=media','_blank')">
+            📄 View Fabric Upgrade Options
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderEditBody() {
+  const prod = draft.product ? productById(draft.product) : null;
+  const SPECIAL_IDS = ['honeysilk'];
+  const isSpecialProduct = SPECIAL_IDS.includes(draft.product);
+
+  // Regular product type buttons
+  const productBtns = PRODUCTS.map(p => `
+    <button class="product-btn ${draft.product === p.id ? 'selected' : ''}"
+            onclick="selectProduct('${p.id}')">
+      <span class="product-btn-label">${p.label}</span>
+    </button>`).join('');
+
+  // Special product type buttons (Honeysilk only)
+  const specialDefs = [
+    { id: 'honeysilk', label: 'Honeysilk' },
+  ];
+  const specialBtns = specialDefs.map(p => `
+    <button class="product-btn ${draft.product === p.id ? 'selected' : ''}"
+            onclick="selectProduct('${p.id}')" style="border-color:${draft.product===p.id?'var(--gold)':'var(--border)'}">
+      <span class="product-btn-label">${p.label}</span>
+    </button>`).join('');
+
+  let fieldsHtml = '';
+
+  // ── Honeysilk as standalone product ──────────────────────────────────
+  if (draft.product === 'honeysilk') {
+    if (!Array.isArray(draft.honeysilkProducts)) draft.honeysilkProducts = [];
+    const compatTypes = [
+      {id:'roller',     label:'Roller Shades'},
+      {id:'honeycomb',  label:'Honeycomb Shades'},
+      {id:'roman',      label:'Roman Shades'},
+      {id:'drapery',    label:'Drapery'},
+    ];
+    const compatBtns = compatTypes.map(t => {
+      const sel = draft.honeysilkProducts.includes(t.id);
+      return `
+      <button class="option-btn ${sel ? 'selected' : ''}"
+              onclick="toggleHoneysilkProduct('${t.id}')">
+        <span class="opt-check">${sel ? '✓' : ''}</span>
+        ${t.label}
+      </button>`;
+    }).join('');
+
+    fieldsHtml += `
+      <div class="form-section">
+        <div class="form-section-title">Compatible Product Type <span style="font-weight:400;font-size:12px;color:#888">(select all that apply)</span></div>
+        <div class="options-grid">${compatBtns}</div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Notes</div>
+        <textarea class="notes-input" id="draftNotes"
+          placeholder="Any special requests or customer preferences…"
+          oninput="draft.notes=this.value">${draft.notes}</textarea>
+      </div>`;
+
+  // ── Regular product ───────────────────────────────────────────────────
+  } else if (prod) {
+    // Full Product
+    fieldsHtml += `
+      <div class="form-section">
+        <div class="form-section-title">Full Product</div>
+        <div class="options-grid">
+          <button class="option-btn ${draft.fullProduct ? 'selected' : ''}"
+                  onclick="toggleFullProduct()">
+            <span class="opt-check">${draft.fullProduct ? '✓' : ''}</span>
+            Full Product
+          </button>
+        </div>
+      </div>`;
+
+    // Hardware
+    if (prod.hasHardware) {
+      fieldsHtml += `
+        <div class="form-section">
+          <div class="form-section-title">Hardware</div>
+          <div class="options-grid">
+            <button class="option-btn ${draft.hardware ? 'selected' : ''}"
+                    onclick="toggleHardware()">
+              <span class="opt-check">${draft.hardware ? '✓' : ''}</span>
+              Hardware
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // Control System
+    if (prod.hasSystem) {
+      const showMotorMulti   = draft.system.includes('motorized') && prod.motorType === 'multi';
+      const showMotorSingle  = draft.system.includes('motorized') && prod.motorType === 'single';
+      const motorSubHtml = showMotorMulti ? `
+        <div class="motor-sub">
+          <div class="motor-sub-label">Motor Type</div>
+          <div class="options-grid">
+            ${[['battery','Rechargeable · Battery'],['charger','Hardwired']].map(([val,label]) => `
+              <button class="option-btn ${draft.motorType.includes(val) ? 'selected' : ''}"
+                      onclick="toggleMotorType('${val}')">
+                <span class="opt-check">${draft.motorType.includes(val) ? '✓' : ''}</span>
+                ${label}
+              </button>`).join('')}
+          </div>
+        </div>` : showMotorSingle ? `
+        <div class="motor-sub">
+          <div class="motor-sub-label">Motor Type</div>
+          <div class="options-grid">
+            <button class="option-btn selected" style="pointer-events:none">
+              <span class="opt-check">✓</span> Single Motor
+            </button>
+          </div>
+        </div>` : '';
+      fieldsHtml += `
+        <div class="form-section">
+          <div class="form-section-title">Control System</div>
+          <div class="options-grid">
+            ${[['corded','Corded'],['cordless','Cordless'],['motorized','Motorized']].map(([val,label]) => `
+              <button class="option-btn ${draft.system.includes(val) ? 'selected' : ''}"
+                      onclick="toggleSystem('${val}')">
+                <span class="opt-check">${draft.system.includes(val) ? '✓' : ''}</span>
+                ${label}
+              </button>`).join('')}
+          </div>
+          ${motorSubHtml}
+        </div>`;
+    }
+
+    // Installation
+    if (prod.hasInstall) {
+      fieldsHtml += `
+        <div class="form-section">
+          <div class="form-section-title">Installation</div>
+          <div class="options-grid">
+            ${[['bracket','Bracket'],['no-drill','No-Drill']].map(([val,label]) => `
+              <button class="option-btn ${draft.install.includes(val) ? 'selected' : ''}"
+                      onclick="toggleInstall('${val}')">
+                <span class="opt-check">${draft.install.includes(val) ? '✓' : ''}</span>
+                ${label}
+              </button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    // Fabrics (with Honeysilk add-on for eligible products)
+    if (prod.hasFabric) {
+      const fabricRows = draft.fabrics.map((f, fi) => `
+        <div class="fabric-edit-row">
+          <div class="fabric-edit-info">
+            <div class="fabric-edit-name">${f.name}</div>
+            <div class="fabric-edit-code">${f.colorNum}</div>
+          </div>
+          <button class="fabric-remove" onclick="removeFabric(${fi})">×</button>
+        </div>`).join('');
+      const catalogProduct = draft.product === 'roman' ? 'drapery' : draft.product;
+      const showHoneySilk  = HONEYSILK_PRODUCTS.has(draft.product);
+      const honeysilkAddon = showHoneySilk ? `
+        <div class="honeysilk-sub" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div class="honeysilk-sub-label">FABRIC ADD-ON</div>
+          <button class="special-toggle-btn ${draft.specials.honeysilk ? 'active' : ''}"
+                  onclick="toggleSpecial('honeysilk')">
+            <span class="stb-check">${draft.specials.honeysilk ? '✓' : ''}</span>
+            <span>Honeysilk Fabric Collection</span>
+          </button>
+        </div>` : '';
+      fieldsHtml += `
+        <div class="form-section">
+          <div class="form-section-title">Fabrics</div>
+          <div class="fabric-list">${fabricRows}</div>
+          <button class="add-fabric-btn" onclick="goPickFabric('${catalogProduct}')">
+            + Add Fabric from Catalog
+          </button>
+          ${honeysilkAddon}
+        </div>`;
+    }
+
+    // Fabric Upgrade Options (only for roller/zebra/honeycomb/roman) — filtered per product
+    if (UPGRADE_PRODUCTS.has(draft.product)) {
+      fieldsHtml += _upgradeHtml();
+    }
+
+    // Notes — always last
+    fieldsHtml += `
+      <div class="form-section">
+        <div class="form-section-title">Notes</div>
+        <textarea class="notes-input" id="draftNotes"
+          placeholder="Any special requests, dimensions, or customer preferences…"
+          oninput="draft.notes=this.value">${draft.notes}</textarea>
+      </div>`;
+  }
+
+  document.getElementById('editBody').innerHTML = `
+    <div class="edit-section-label">Product Type</div>
+    <div class="product-grid">${productBtns}</div>
+    <div class="edit-section-label" style="margin-top:14px;font-size:13px;color:#888">Special Products</div>
+    <div class="product-grid">${specialBtns}</div>
+    ${fieldsHtml}`;
+}
+
+// ── EDIT ACTIONS ──────────────────────────────────────────────────────────────
+function selectProduct(id) {
+  const prev = draft.product;
+  draft.product = id;
+  if (prev !== id) {
+    draft.fullProduct     = false;
+    draft.hardware        = false;
+    draft.system          = [];
+    draft.motorType       = [];
+    draft.install         = [];
+    draft.fabrics         = [];
+    draft.honeysilkProducts = [];
+    draft.cordlessConfig = { roller:{enabled:false,models:[]}, zebra:{enabled:false,models:[]} };
+  }
+  renderEditBody();
+}
+
+function toggleFullProduct()   { draft.fullProduct = !draft.fullProduct; renderEditBody(); }
+function toggleHardware()      { draft.hardware = !draft.hardware; renderEditBody(); }
+function toggleSystem(val)     { draft.system    = toggle(draft.system, val); if (!draft.system.includes('motorized')) draft.motorType = []; renderEditBody(); }
+function toggleMotorType(val)  { draft.motorType = toggle(draft.motorType, val); renderEditBody(); }
+function toggleInstall(val)    { draft.install   = toggle(draft.install, val); renderEditBody(); }
+function removeFabric(fi)      { draft.fabrics.splice(fi, 1); renderEditBody(); }
+
+// ── SPECIAL ADD-ONS ────────────────────────────────────────────────────────────
+// Honeysilk standalone — multi-select compatible shade types
+function toggleHoneysilkProduct(pid) {
+  if (!Array.isArray(draft.honeysilkProducts)) draft.honeysilkProducts = [];
+  const idx = draft.honeysilkProducts.indexOf(pid);
+  if (idx === -1) draft.honeysilkProducts.push(pid);
+  else draft.honeysilkProducts.splice(idx, 1);
+  renderEditBody();
+}
+// Simple boolean toggles for add-on checkboxes on regular products
+function toggleSpecial(key) {
+  draft.specials[key] = !draft.specials[key];
+  renderEditBody();
+}
+
+// ── UPGRADE OPTIONS ────────────────────────────────────────────────────────────
+function toggleUpgrade(id) {
+  draft.upgrades = toggle(draft.upgrades, id);
+  renderEditBody();
+}
+function toggleUpgradePanel(headerEl) {
+  const body = headerEl.nextElementSibling;
+  const arrow = headerEl.querySelector('.upgrade-arrow');
+  const isOpen = body.classList.toggle('open');
+  arrow.classList.toggle('open', isOpen);
+}
+
+// ── FABRIC PICKER ─────────────────────────────────────────────────────────────
+function goPickFabric(catalogProduct) {
+  // Save draft to sessionStorage so we can restore after returning from catalog
+  sessionStorage.setItem('cfgDraft',        JSON.stringify(draft));
+  sessionStorage.setItem('cfgEditingIndex', JSON.stringify(editingIndex));
+  // Navigate to catalog in pick mode, filtered to the right product
+  window.location.href = `catalog.html?mode=pick&product=${catalogProduct}`;
+}
+
+function openCatalog() {
+  // If the edit view is open, save the current draft so it survives the navigation
+  const editView = document.getElementById('editView');
+  if (editView && !editView.classList.contains('hidden') && draft) {
+    sessionStorage.setItem('cfgDraft',        JSON.stringify(draft));
+    sessionStorage.setItem('cfgEditingIndex', JSON.stringify(editingIndex));
+  }
+  window.location.href = 'catalog.html';
+  return false; // prevent default <a> navigation (we handle it above)
+}
+
+// On page load — check if we're returning from the catalog with a picked fabric
+// If user navigated to catalog via topbar (not pick mode) and came back without picking,
+// restore the edit view they had open
+function restoreEditDraft() {
+  const picked    = sessionStorage.getItem('cfgPickedFabric');
+  const pickedAll = sessionStorage.getItem('cfgPickedFabrics');
+  if (picked || pickedAll) return; // checkPickedFabric will handle this case
+  const savedDraft = sessionStorage.getItem('cfgDraft');
+  if (!savedDraft) return;
+  const savedIndex = sessionStorage.getItem('cfgEditingIndex');
+  draft = JSON.parse(savedDraft);
+  editingIndex = JSON.parse(savedIndex);
+  sessionStorage.removeItem('cfgDraft');
+  sessionStorage.removeItem('cfgEditingIndex');
+  openEdit();
+}
+
+function checkPickedFabric() {
+  // ── "Add All Colors" flow: array of fabrics from pickAllColors() ──────────
+  const pickedAll = sessionStorage.getItem('cfgPickedFabrics');
+  if (pickedAll) {
+    sessionStorage.removeItem('cfgPickedFabrics');
+    const allColors = JSON.parse(pickedAll);
+    const savedDraft = sessionStorage.getItem('cfgDraft');
+    const savedIndex = sessionStorage.getItem('cfgEditingIndex');
+    if (savedDraft) {
+      draft = JSON.parse(savedDraft);
+      editingIndex = JSON.parse(savedIndex);
+      sessionStorage.removeItem('cfgDraft');
+      sessionStorage.removeItem('cfgEditingIndex');
+    } else {
+      draft = BLANK_ITEM();
+      editingIndex = null;
+      const productMap = { roller:'roller', zebra:'zebra', honeycomb:'honeycomb', drapery:'drapery' };
+      draft.product = productMap[allColors[0]?.sourceProduct] || null;
+    }
+    allColors.forEach(c => draft.fabrics.push(c));
+    openEdit();
+    return;
+  }
+
+  // ── Single-color flow ──────────────────────────────────────────────────────
+  const picked = sessionStorage.getItem('cfgPickedFabric');
+  if (!picked) return;
+  sessionStorage.removeItem('cfgPickedFabric');
+
+  const pickedData = JSON.parse(picked);
+  const savedDraft = sessionStorage.getItem('cfgDraft');
+  const savedIndex = sessionStorage.getItem('cfgEditingIndex');
+
+  if (savedDraft) {
+    draft = JSON.parse(savedDraft);
+    editingIndex = JSON.parse(savedIndex);
+    sessionStorage.removeItem('cfgDraft');
+    sessionStorage.removeItem('cfgEditingIndex');
+  } else {
+    draft = BLANK_ITEM();
+    editingIndex = null;
+    const productMap = { roller:'roller', zebra:'zebra', honeycomb:'honeycomb', drapery:'drapery' };
+    draft.product = productMap[pickedData.sourceProduct] || null;
+  }
+
+  draft.fabrics.push(pickedData);
+  openEdit();
+}
+
+// ── PRINT / DOWNLOAD ──────────────────────────────────────────────────────────
+function printSummary() {
+  document.getElementById('printDate').textContent =
+    new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+  const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const checks = groupId => [...document.querySelectorAll(`#${groupId} input:checked`)]
+    .map(cb => cb.value).join(', ');
+
+  const company    = g('custCompany');
+  const website    = g('custWebsite');
+  const address    = g('custAddress');
+  const cityzip    = g('custCityStateZip');
+  const name       = g('custName');
+  const title      = g('custTitle');
+  const phone      = g('custPhone');
+  const whatsapp   = g('custWhatsapp');
+  const email      = g('custEmail');
+  const bizType    = checks('bizTypeGroup');
+  const bizOther   = g('custBizOther');
+  const prodInt    = checks('prodInterestGroup');
+  const prodNotes  = g('custProdNotes');
+  const notes      = g('custNotes');
+
+  // Build each column as a block so the CSS grid lays them out side by side
+  const col = (label, rows) => rows.length
+    ? `<div><div class="print-section-label">${label}</div>${rows.join('')}</div>` : '';
+  const row = (key, val) => val ? `<div><b>${key}:</b> ${val}</div>` : '';
+
+  const colCompany = col('Company', [
+    row('Company', company), row('Website', website),
+    row('Address', address), row('City/State/ZIP', cityzip),
+  ]);
+  const colContact = col('Contact', [
+    row('Name', name), row('Title', title), row('Phone', phone),
+    row('WhatsApp', whatsapp), row('Email', email),
+  ]);
+  const bizTypeStr = bizOther ? bizType.replace('Other', `Other: ${bizOther}`) : bizType;
+  const colOther = col('Business & Interest', [
+    bizTypeStr ? `<div>${bizTypeStr}</div>` : '',
+    row('Interest', prodInt), row('Products', prodNotes),
+    row('Notes', notes),
+  ]);
+
+  const html = colCompany + colContact + colOther;
+  document.getElementById('printCustomer').innerHTML = html || '<div style="color:#999;grid-column:1/-1">No client info entered</div>';
+  window.print();
+}
+
+// ── CLIENT INFO PERSISTENCE ────────────────────────────────────────────────────
+const CLIENT_KEY = 'cfgClientInfo';
+const ITEMS_KEY  = 'cfgItems';
+
+function saveItems() {
+  sessionStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+}
+function loadItems() {
+  const raw = sessionStorage.getItem(ITEMS_KEY);
+  if (raw) try { items = JSON.parse(raw); } catch(e) {}
+}
+
+function saveClientInfo() {
+  const data = {
+    fields: {},
+    bizType: [...document.querySelectorAll('#bizTypeGroup input:checked')].map(cb => cb.value),
+    prodInt: [...document.querySelectorAll('#prodInterestGroup input:checked')].map(cb => cb.value),
+  };
+  ['custCompany','custWebsite','custAddress','custCityStateZip',
+   'custName','custTitle','custPhone','custWhatsapp','custEmail',
+   'custBizOther','custProdNotes','custNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data.fields[id] = el.value;
+  });
+  sessionStorage.setItem(CLIENT_KEY, JSON.stringify(data));
+}
+
+function loadClientInfo() {
+  const raw = sessionStorage.getItem(CLIENT_KEY);
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    Object.entries(data.fields || {}).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    (data.bizType || []).forEach(val => {
+      const cb = document.querySelector(`#bizTypeGroup input[value="${val}"]`);
+      if (cb) cb.checked = true;
+    });
+    (data.prodInt || []).forEach(val => {
+      const cb = document.querySelector(`#prodInterestGroup input[value="${val}"]`);
+      if (cb) cb.checked = true;
+    });
+    toggleBizOther();
+  } catch(e) {}
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadItems();           // restore saved items across page navigations
+checkPickedFabric();   // returning with a fabric selected
+restoreEditDraft();    // returning without selecting (draft preserved)
+loadClientInfo();
+renderList();
+
+// ── FIREBASE QUEUE ────────────────────────────────────────────────────────────
+let _queueClients = [];
+let _dismissedQueueId = null;  // ID of the client whose banner was dismissed
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Add current client to the Firestore queue
+async function addToQueue() {
+  const btn = document.getElementById('addToQueueBtn');
+  const name = document.getElementById('custName').value.trim();
+  if (!name) {
+    document.getElementById('custName').focus();
+    document.getElementById('custName').style.borderColor = '#F87171';
+    setTimeout(() => document.getElementById('custName').style.borderColor = '', 2000);
+    return;
+  }
+  if (!window._fbIsReady) {
+    alert('Not connected to Firebase yet. Please check your internet connection and try again.');
+    return;
+  }
+
+  btn.textContent = 'Adding…';
+  btn.disabled = true;
+
+  try {
+    const clientData = JSON.parse(sessionStorage.getItem('cfgClientInfo') || '{}');
+    const savedItems = JSON.parse(sessionStorage.getItem('cfgItems') || '[]');
+    await window.queueCheckIn({ ...clientData, items: savedItems });
+    btn.textContent = '✓ Added to Queue';
+    btn.classList.add('added');
+    setTimeout(() => {
+      btn.textContent = '👥 Add to Queue';
+      btn.classList.remove('added');
+      btn.disabled = false;
+    }, 3000);
+  } catch(e) {
+    btn.textContent = '👥 Add to Queue';
+    btn.disabled = false;
+    alert('Could not add to queue. Check your internet connection.');
+  }
+}
+
+// Load the next waiting client into the form
+function loadNextFromQueue() {
+  const waiting = _queueClients.filter(c => c.status === 'waiting');
+  if (!waiting.length) return;
+  const client = waiting[0];
+
+  // Restore client info
+  sessionStorage.setItem('cfgClientInfo', JSON.stringify({
+    fields:  client.fields  || {},
+    bizType: client.bizType || [],
+    prodInt: client.prodInt || [],
+  }));
+  loadClientInfo();
+
+  // Restore items if any were saved with the queue entry
+  if (client.items && client.items.length) {
+    items = client.items;
+    saveItems();
+    renderList();
+  }
+
+  // Mark as serving
+  window.queueStartServing(client.id);
+  sessionStorage.setItem('queueDocId', client.id);
+
+  // Hide banner
+  document.getElementById('queueNotify').classList.remove('visible');
+  _dismissedQueueId = client.id;
+
+  // Scroll to client section
+  document.getElementById('customerPanel').scrollIntoView({ behavior: 'smooth' });
+}
+
+function dismissQueueNotify() {
+  const waiting = _queueClients.filter(c => c.status === 'waiting');
+  _dismissedQueueId = waiting.length ? waiting[0].id : null;
+  document.getElementById('queueNotify').classList.remove('visible');
+}
+
+function openQueueModal() {
+  const waiting = _queueClients.filter(c => c.status === 'waiting');
+  const list = document.getElementById('queueModalList');
+  list.innerHTML = waiting.map(c => {
+    const name    = c.fields?.custName    || 'Unknown';
+    const company = c.fields?.custCompany || '';
+    const initials = name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const mins = c.checkedInAt ? Math.floor((Date.now() - c.checkedInAt.toMillis()) / 60000) : 0;
+    const timeStr = mins < 1 ? 'Just now' : `${mins}m ago`;
+    return `
+      <div class="queue-modal-card" onclick="loadFromQueueById('${c.id}')">
+        <div class="queue-modal-avatar">${initials}</div>
+        <div class="queue-modal-info">
+          <div class="queue-modal-name">${esc(name)}</div>
+          ${company ? `<div class="queue-modal-company">${esc(company)}</div>` : ''}
+          ${c.note  ? `<div class="queue-modal-note">📝 ${esc(c.note)}</div>` : ''}
+          <div class="queue-modal-time">Waiting ${timeStr}</div>
+        </div>
+        <div class="queue-modal-arrow">›</div>
+      </div>`;
+  }).join('');
+  document.getElementById('queueModalOverlay').classList.add('open');
+}
+
+function closeQueueModal() {
+  document.getElementById('queueModalOverlay').classList.remove('open');
+}
+
+function loadFromQueueById(docId) {
+  const client = _queueClients.find(c => c.id === docId);
+  if (!client) return;
+  closeQueueModal();
+
+  // Restore client info
+  sessionStorage.setItem('cfgClientInfo', JSON.stringify({
+    fields:  client.fields  || {},
+    bizType: client.bizType || [],
+    prodInt: client.prodInt || [],
+  }));
+  loadClientInfo();
+
+  // Restore items if any were saved with the queue entry
+  if (client.items && client.items.length) {
+    items = client.items;
+    saveItems();
+    renderList();
+  }
+
+  window.queueStartServing(docId);
+  sessionStorage.setItem('queueDocId', docId);
+  document.getElementById('queueNotify').classList.remove('visible');
+  _dismissedQueueId = docId;
+  document.getElementById('customerPanel').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Subscribe to queue and show notification banner
+onFirebaseReady(() => {
+  window.queueSubscribe(clients => {
+    _queueClients = clients;
+    const waiting = clients.filter(c => c.status === 'waiting');
+    const banner  = document.getElementById('queueNotify');
+
+    if (waiting.length > 0) {
+      const first = waiting[0];
+      if (first.id !== _dismissedQueueId) {
+        const name  = first.fields?.custName || 'A client';
+        const count = waiting.length;
+        document.getElementById('queueNotifyText').textContent =
+          count === 1
+            ? `${name} is waiting in queue`
+            : `${count} clients waiting in queue`;
+        document.getElementById('queueNotifySub').textContent =
+          count === 1
+            ? (first.fields?.custCompany ? `${first.fields.custCompany} · Tap to load` : 'Tap to load their information')
+            : 'Tap to see the full list';
+        // Button: load directly for 1 client, show list for multiple
+        const btn = document.getElementById('queueNotifyBtn');
+        if (count === 1) {
+          btn.textContent = 'Load Client →';
+          btn.onclick = loadNextFromQueue;
+        } else {
+          btn.textContent = `View Queue (${count}) →`;
+          btn.onclick = openQueueModal;
+        }
+        banner.classList.add('visible');
+      }
+    } else {
+      banner.classList.remove('visible');
+      _dismissedQueueId = null;
+    }
+  });
+});
+</script>
+</body>
+</html>

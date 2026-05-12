@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Modular Cordless System — Praesto</title>
+<style>
+  :root {
+    --bg:      #F5F4F1;
+    --card:    #FFFFFF;
+    --border:  #E5E2DC;
+    --text:    #1C1C1E;
+    --muted:   #78716C;
+    --navy:    #1D4E6B;
+    --gold:    #C9AA71;
+    --accent:  #8B5E3C;
+    --radius:  12px;
+    --shadow:  0 2px 12px rgba(0,0,0,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── TOPBAR ───────────────────────────────────────────────────────────────── */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; height: 58px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-brand {
+    font-size: 15px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--text);
+  }
+  .topbar-brand span {
+    font-weight: 300; letter-spacing: 1px;
+    color: var(--muted); font-size: 13px; margin-left: 6px;
+    text-transform: uppercase;
+  }
+  .topbar-back {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    text-decoration: none; padding: 8px 0; min-height: 44px;
+    display: flex; align-items: center;
+  }
+  .topbar-back:active { opacity: 0.7; }
+
+  /* ── MAIN ─────────────────────────────────────────────────────────────────── */
+  .main { max-width: 760px; margin: 0 auto; padding: 32px 28px 80px; }
+
+  .page-title {
+    font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px;
+  }
+  .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+  /* ── CARDS ────────────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 24px; margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* ── OVERVIEW ─────────────────────────────────────────────────────────────── */
+  .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .overview-item {
+    background: #F8F6F2; border-radius: 10px;
+    padding: 16px; border: 1px solid var(--border);
+  }
+  .overview-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--navy); margin-bottom: 6px;
+  }
+  .overview-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .overview-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* ── TABS ─────────────────────────────────────────────────────────────────── */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin: -24px -24px 24px;
+    padding: 0 24px;
+  }
+  .tab-btn {
+    padding: 14px 20px; font-size: 14px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border: none; background: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    touch-action: manipulation; font-family: inherit;
+  }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
+  .tab-btn:active { opacity: 0.7; }
+
+  /* ── UNIT TOGGLE ──────────────────────────────────────────────────────────── */
+  .unit-row { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .unit-label { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+  .unit-toggle { display: inline-flex; background: #F0EDE8; border-radius: 8px; padding: 3px; }
+  .unit-btn {
+    padding: 6px 16px; font-size: 13px; font-weight: 600;
+    border: none; background: none; border-radius: 6px;
+    color: var(--muted); cursor: pointer; touch-action: manipulation; font-family: inherit;
+  }
+  .unit-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+  /* ── INPUTS ───────────────────────────────────────────────────────────────── */
+  .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .input-row { display: flex; align-items: center; gap: 8px; }
+  .inp {
+    width: 100%; padding: 11px 12px; font-size: 15px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: #fff; color: var(--text); outline: none; font-family: inherit;
+  }
+  .inp:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(29,78,107,0.08); }
+  .inp-unit { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .inp-lb { max-width: 70px; flex-shrink: 0; }
+  .inp-plus { font-size: 13px; color: var(--muted); }
+
+  /* ── ZE NOTE ──────────────────────────────────────────────────────────────── */
+  .ze-note {
+    display: none;
+    background: #EDF3F7; border: 1px solid #BDD5E3; border-radius: 8px;
+    padding: 11px 14px; margin-bottom: 20px;
+    font-size: 13px; color: var(--navy); line-height: 1.5;
+  }
+  .ze-note.visible { display: block; }
+  .ze-note strong { font-weight: 700; }
+
+  /* ── CALC BUTTON ──────────────────────────────────────────────────────────── */
+  .calc-btn {
+    width: 100%; padding: 14px; font-size: 15px; font-weight: 700;
+    background: var(--navy); color: #fff; border: none; border-radius: 10px;
+    cursor: pointer; touch-action: manipulation; letter-spacing: 0.3px; font-family: inherit;
+  }
+  .calc-btn:active { opacity: 0.85; }
+
+  /* ── RESULT CARD ──────────────────────────────────────────────────────────── */
+  .result-card { display: none; }
+  .result-card.visible { display: block; }
+
+  .result-config-box {
+    background: linear-gradient(135deg, #1D4E6B 0%, #153A50 100%);
+    border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; color: #fff;
+  }
+  .result-config-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 8px;
+  }
+  .result-config-value {
+    font-size: 19px; font-weight: 800; letter-spacing: -0.2px;
+    margin-bottom: 4px; line-height: 1.3;
+  }
+  .result-config-sub { font-size: 13px; color: rgba(255,255,255,0.6); }
+
+  .result-details {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
+  }
+  .detail-item {
+    background: #F8F6F2; border-radius: 8px; padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .detail-item.hidden { display: none; }
+  .detail-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  }
+  .detail-value { font-size: 14px; font-weight: 600; color: var(--text); }
+
+  /* ── BOTTOM WEIGHT ────────────────────────────────────────────────────────── */
+  .bottom-weight-box {
+    background: #FFF8ED; border: 1px solid #E8D5A0; border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .bw-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--accent);
+    display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+  }
+  .bw-rule { font-size: 13px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+  .bw-rule code {
+    background: rgba(0,0,0,0.06); border-radius: 4px;
+    padding: 1px 5px; font-family: inherit; font-size: 13px; font-weight: 600;
+  }
+  .bw-result { font-size: 15px; font-weight: 700; }
+  .bw-result span { color: var(--navy); }
+
+  /* ── ORDER LINK ───────────────────────────────────────────────────────────── */
+  .order-cta {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 22px; text-decoration: none; color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  .order-cta:active { opacity: 0.8; }
+  .order-cta-left { display: flex; flex-direction: column; gap: 4px; }
+  .order-cta-title { font-size: 15px; font-weight: 700; }
+  .order-cta-sub { font-size: 13px; color: var(--muted); }
+  .order-cta-arrow { font-size: 22px; color: var(--navy); }
+
+  /* ── ERROR ────────────────────────────────────────────────────────────────── */
+  .error-box {
+    display: none; background: #FEF2F2; border: 1px solid #FECACA;
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;
+    font-size: 14px; color: #991B1B; font-weight: 600;
+  }
+  .error-box.visible { display: block; }
+
+  /* ── RESPONSIVE ───────────────────────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .topbar { padding: 0 16px; }
+    .main { padding: 20px 16px 60px; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .input-grid { grid-template-columns: 1fr; }
+    .result-details { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="topbar-brand">PRAESTO <span>Window Furnishings</span></span>
+  <a href="configurator.html" class="topbar-back">← Builder</a>
+</div>
+
+<div class="main">
+  <div class="page-title">Modular Cordless System</div>
+  <div class="page-sub">Spring Box Configuration Calculator</div>
+
+  <!-- OVERVIEW -->
+  <div class="card">
+    <div class="card-title">About This System</div>
+    <div class="overview-grid">
+      <div class="overview-item">
+        <div class="overview-label">RL — Roller Shades</div>
+        <div class="overview-name">RL Spring Box</div>
+        <div class="overview-desc">For roller shades. Spring box type is determined directly from the total load weight (fabric + tube).</div>
+      </div>
+      <div class="overview-item">
+        <div class="overview-label">ZE — Zebra Shades</div>
+        <div class="overview-name">ZE Spring Box</div>
+        <div class="overview-desc">For zebra shades. Uses a selection weight formula — (load ÷ 2) + 100g — before looking up the table, to account for the dual-layer fabric.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="card">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabRL" onclick="switchTab('rl')">Roller Shades (RL)</button>
+      <button class="tab-btn" id="tabZE" onclick="switchTab('ze')">Zebra Shades (ZE)</button>
+    </div>
+
+    <div class="card-title">Enter Weights</div>
+
+    <div class="unit-row">
+      <span class="unit-label">Units</span>
+      <div class="unit-toggle">
+        <button class="unit-btn active" id="unitG" onclick="switchUnit('g')">g</button>
+        <button class="unit-btn" id="unitImp" onclick="switchUnit('imperial')">lb / oz</button>
+      </div>
+    </div>
+
+    <div class="input-grid">
+      <!-- Fabric Weight -->
+      <div class="input-group">
+        <div class="input-label">Fabric Weight</div>
+        <div class="input-row" id="fabricGRow">
+          <input class="inp" type="number" id="fabricG" placeholder="0" min="0" step="0.1">
+          <span class="inp-unit">g</span>
+        </div>
+        <div class="input-row" id="fabricImpRow" style="display:none">
+          <input class="inp inp-lb" type="number" id="fabricLb" placeholder="0" min="0" step="1">
+          <span class="inp-unit">lb</span>
+          <span class="inp-plus">+</span>
+          <input class="inp" type="number" id="fabricOz" placeholder="0.0" min="0" step="0.1">
+          <span class="inp-unit">oz</span>
+        </div>
+      </div>
+
+      <!-- Tube Weight -->
+      <div class="input-group">
+        <div class="input-label">Tube Weight</div>
+        <div class="input-row" id="tubeGRow">
+          <input class="inp" type="number" id="tubeG" placeholder="0" min="0" step="0.1">
+          <span class="inp-unit">g</span>
+        </div>
+        <div class="input-row" id="tubeImpRow" style="display:none">
+          <input class="inp inp-lb" type="number" id="tubeLb" placeholder="0" min="0" step="1">
+          <span class="inp-unit">lb</span>
+          <span class="inp-plus">+</span>
+          <input class="inp" type="number" id="tubeOz" placeholder="0.0" min="0" step="0.1">
+          <span class="inp-unit">oz</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZE formula hint -->
+    <div class="ze-note" id="zeNote">
+      <strong>ZE formula:</strong> Selection Weight = (Fabric + Tube) ÷ 2 + 100 g (3.5 oz) — the table is looked up using this value, not the raw load weight.
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate Spring Box Configuration</button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- RESULTS -->
+  <div class="card result-card" id="resultCard">
+    <div class="card-title">Required Configuration</div>
+
+    <div class="result-config-box">
+      <div class="result-config-label">Spring Box Configuration</div>
+      <div class="result-config-value" id="resultConfigValue">—</div>
+      <div class="result-config-sub" id="resultConfigSub">—</div>
+    </div>
+
+    <div class="result-details">
+      <div class="detail-item">
+        <div class="detail-label">Load Weight</div>
+        <div class="detail-value" id="resultLoadWeight">—</div>
+      </div>
+      <div class="detail-item hidden" id="selectionDetail">
+        <div class="detail-label">Selection Weight (÷2 + 100g)</div>
+        <div class="detail-value" id="resultSelectionWeight">—</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Table Column Used</div>
+        <div class="detail-value" id="resultTableRef">—</div>
+      </div>
+    </div>
+
+    <div class="bottom-weight-box">
+      <div class="bw-title">⚖️ Bottom Weight Recommendation</div>
+      <div class="bw-rule">
+        Rule: <code>bottom weight + bottom rail</code> &gt; <code>Load Weight ÷ 2</code>
+      </div>
+      <div class="bw-result">Minimum: &gt; <span id="resultBottomWeight">—</span></div>
+    </div>
+  </div>
+
+  <!-- TUBE REFERENCE -->
+  <div class="card">
+    <div class="card-title">Tube Compatibility Reference</div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:18px;">
+      The Modular Cordless System is compatible with the <strong style="color:var(--text);">1½″ roller tube</strong> matching the cross-section parameters below. Please verify the tube meets these specifications before installation.
+    </p>
+    <div style="text-align:center;background:#F8F6F2;border-radius:10px;border:1px solid var(--border);padding:20px;">
+      <img src="images/tube-reference.jpg" alt="1.5 inch Roller Tube Cross-Section Parameters" style="max-width:100%;max-height:420px;object-fit:contain;">
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── LOOKUP TABLES ─────────────────────────────────────────────────────────────
+const RL_TABLE = [
+  { w: 250,  c: 'a'    }, { w: 300,  c: 'b'   }, { w: 350,  c: 'b'   },
+  { w: 400,  c: 'c'    }, { w: 450,  c: 'd'   }, { w: 500,  c: 'a+b' },
+  { w: 550,  c: 'a+b'  }, { w: 600,  c: 'a+b' }, { w: 650,  c: '2b'  },
+  { w: 700,  c: '2b'   }, { w: 750,  c: 'b+c' }, { w: 800,  c: 'b+d' },
+  { w: 850,  c: '2c'   }, { w: 900,  c: '2d'  }, { w: 950,  c: '2d'  },
+  { w: 1000, c: '3c'   }, { w: 1050, c: '3c'  }, { w: 1100, c: '3c'  },
+  { w: 1150, c: '3c'   }, { w: 1200, c: '3d'  },
+];
+
+const ZE_TABLE = [
+  { w: 200,  c: 'a'    }, { w: 250,  c: 'b'    }, { w: 300,  c: 'b'    },
+  { w: 350,  c: 'c'    }, { w: 400,  c: 'd'    }, { w: 450,  c: 'a+b'  },
+  { w: 500,  c: 'a+b'  }, { w: 550,  c: 'b+c'  }, { w: 600,  c: '2b'   },
+  { w: 650,  c: '2b'   }, { w: 700,  c: '2c'   }, { w: 750,  c: '2c'   },
+  { w: 800,  c: '2c'   }, { w: 850,  c: '2d'   }, { w: 900,  c: '2d'   },
+  { w: 950,  c: 'a+2d' }, { w: 1000, c: 'a+2d' }, { w: 1050, c: 'a+2d' },
+  { w: 1100, c: '3c'   }, { w: 1150, c: '3c'   },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let activeTab  = 'rl';
+let activeUnit = 'g';
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('tabRL').classList.toggle('active', tab === 'rl');
+  document.getElementById('tabZE').classList.toggle('active', tab === 'ze');
+  document.getElementById('zeNote').classList.toggle('visible', tab === 'ze');
+  hideResults();
+}
+
+// ── UNITS ─────────────────────────────────────────────────────────────────────
+function switchUnit(unit) {
+  activeUnit = unit;
+  const isImp = unit === 'imperial';
+  document.getElementById('unitG').classList.toggle('active', !isImp);
+  document.getElementById('unitImp').classList.toggle('active', isImp);
+  ['fabricGRow','tubeGRow'].forEach(id =>
+    document.getElementById(id).style.display = isImp ? 'none' : 'flex');
+  ['fabricImpRow','tubeImpRow'].forEach(id =>
+    document.getElementById(id).style.display = isImp ? 'flex' : 'none');
+  hideResults();
+}
+
+// ── WEIGHT HELPERS ────────────────────────────────────────────────────────────
+function getGrams(gId, lbId, ozId) {
+  if (activeUnit === 'g') return parseFloat(document.getElementById(gId).value) || 0;
+  const lb = parseFloat(document.getElementById(lbId).value) || 0;
+  const oz = parseFloat(document.getElementById(ozId).value) || 0;
+  return lb * 453.592 + oz * 28.3495;
+}
+
+function fmtBoth(g) {
+  const totalOz = g / 28.3495;
+  const lb = Math.floor(totalOz / 16);
+  const oz = totalOz % 16;
+  const imperial = lb > 0
+    ? lb + ' lb ' + oz.toFixed(1) + ' oz'
+    : oz.toFixed(1) + ' oz';
+  return g.toFixed(1) + ' g (' + imperial + ')';
+}
+
+// ── CONFIG PARSER ─────────────────────────────────────────────────────────────
+function parseConfig(raw, type) {
+  // 'a+2d'  →  '1× RL Spring Box A  +  2× RL Spring Box D'
+  const prefix = type === 'rl' ? 'RL' : 'ZE';
+  return raw.split('+').map(part => {
+    const m = part.match(/^(\d*)([a-d])$/);
+    if (!m) return part;
+    const n = m[1] ? parseInt(m[1]) : 1;
+    return n + '× ' + prefix + ' Spring Box ' + m[2].toUpperCase();
+  }).join('  +  ');
+}
+
+function describeConfig(raw) {
+  const total = raw.split('+').reduce((sum, p) => {
+    const m = p.match(/^(\d*)([a-d])$/);
+    return sum + (m ? (m[1] ? parseInt(m[1]) : 1) : 0);
+  }, 0);
+  return total === 1 ? '1 spring box required' : total + ' spring boxes stacked';
+}
+
+// ── CALCULATE ─────────────────────────────────────────────────────────────────
+function calculate() {
+  const fabricG = getGrams('fabricG', 'fabricLb', 'fabricOz');
+  const tubeG   = getGrams('tubeG',   'tubeLb',   'tubeOz');
+
+  // Hide previous results and errors
+  hideResults();
+  document.getElementById('errorBox').classList.remove('visible');
+
+  if (fabricG <= 0 && tubeG <= 0) {
+    showError('Please enter at least one weight value.');
+    return;
+  }
+
+  const loadWeight = fabricG + tubeG;
+  const table = activeTab === 'rl' ? RL_TABLE : ZE_TABLE;
+
+  let lookupWeight, selectionWeight = null;
+  if (activeTab === 'rl') {
+    lookupWeight = loadWeight;
+  } else {
+    selectionWeight = loadWeight / 2 + 100;
+    lookupWeight = selectionWeight;
+  }
+
+  const entry = table.find(e => e.w >= lookupWeight);
+
+  if (!entry) {
+    const maxW = table[table.length - 1].w;
+    showError(
+      'Weight exceeds the maximum table range (' + maxW + ' g). ' +
+      'Please contact Praesto for guidance on heavy-load configurations.'
+    );
+    return;
+  }
+
+  // Populate results
+  document.getElementById('resultConfigValue').textContent = parseConfig(entry.c, activeTab);
+  document.getElementById('resultConfigSub').textContent   = describeConfig(entry.c);
+  document.getElementById('resultLoadWeight').textContent  = fmtBoth(loadWeight);
+  document.getElementById('resultTableRef').textContent    = fmtBoth(entry.w);
+  document.getElementById('resultBottomWeight').textContent = fmtBoth(loadWeight / 2);
+
+  const selDetail = document.getElementById('selectionDetail');
+  if (selectionWeight !== null) {
+    selDetail.classList.remove('hidden');
+    document.getElementById('resultSelectionWeight').textContent = fmtBoth(selectionWeight);
+  } else {
+    selDetail.classList.add('hidden');
+  }
+
+  document.getElementById('resultCard').classList.add('visible');
+  setTimeout(() =>
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+  50);
+}
+
+function hideResults() {
+  document.getElementById('resultCard').classList.remove('visible');
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+</script>
+<script src="client-session.js?v=5"></script>
+</body>
+</html>
