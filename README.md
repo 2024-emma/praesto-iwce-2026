@@ -1,6 +1,6 @@
 # Praesto Window Furnishings — IWCE 2026 Booth System
 
-🔗 **[Visit the site](https://2024-emma.github.io)**
+🔗 **[Visit the site](https://2024-emma.github.io/praesto-iwce-2026/)**
 
 A custom web-based tool built for our participation as an exhibitor at the **International Window Covering Expo (IWCE) 2026**.
 
